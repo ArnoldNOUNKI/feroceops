@@ -26,7 +26,8 @@ function rememberCurrency(req, res, next) {
 
 r.get('/', rememberCurrency, (req, res) => {
   const featured = all("SELECT * FROM services WHERE active=1 AND slug IN ('infogerance-pme','audit-securite','soc-surveillance','hebergement-gere','assistance-distance','dsi-temps-partage') ORDER BY sort");
-  res.render('public/home', { title: res.locals.t('Services informatiques à distance, sécurisés'), categories: CATEGORIES, featured, total: one('SELECT COUNT(*) n FROM services WHERE active=1').n, cur: displayCurrency(req) });
+  res.render('public/home', { title: res.locals.t('Services informatiques à distance, sécurisés'), categories: CATEGORIES, featured, total: one('SELECT COUNT(*) n FROM services WHERE active=1').n,
+    perCat: Object.fromEntries(all('SELECT category, COUNT(*) n FROM services WHERE active=1 GROUP BY category').map((x) => [x.category, x.n])), cur: displayCurrency(req) });
 });
 
 r.get('/services', rememberCurrency, (req, res) => {

@@ -95,6 +95,14 @@
       if (out) out.textContent = Array.prototype.map.call(inp.files, function (f) { return f.name; }).join(', ');
     });
   });
+  // Apparition progressive des sections au défilement
+  var rev = document.querySelectorAll('.reveal');
+  if (rev.length) {
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) { entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }); }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+      rev.forEach(function (el) { io.observe(el); });
+    } else rev.forEach(function (el) { el.classList.add('in'); });
+  }
   // Défilement jusqu'au dernier message
   if (location.hash === '#fin') { var f = document.getElementById('fin'); if (f) f.scrollIntoView(); }
 })();
