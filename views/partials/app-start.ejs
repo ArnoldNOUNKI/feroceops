@@ -2,12 +2,12 @@
 <%- include('head', { area: A }) %>
 <body>
 <div class="app-mobile-bar">
-  <a class="logo" href="<%= A === 'console' ? '/console' : '/espace' %>">Feroce<span style="color:#ff8a57">Ops</span></a>
+  <a class="logo" href="<%= A === 'console' ? '/console' : '/espace' %>">Feroce<span style="color:var(--accent-light)">Ops</span></a>
   <button data-toggle-nav aria-label="Menu"><%- include('icon', { n: 'menu' }) %></button>
 </div>
 <div class="app">
   <aside class="side">
-    <a class="logo" href="<%= A === 'console' ? '/console' : '/espace' %>"><span class="mark">F</span><span>Feroce<span style="color:#ff8a57">Ops</span></span></a>
+    <a class="logo" href="<%= A === 'console' ? '/console' : '/espace' %>"><span class="mark">F</span><span>Feroce<span style="color:var(--accent-light)">Ops</span></span></a>
     <% const on = (p, exact) => (exact ? path === p || path === p + '/' : path === p || path.startsWith(p + '/')) ? 'on' : ''; %>
     <% if (A === 'console') { %>
       <div class="area"><b><%= t('Console équipe') %></b><%= user.role === 'admin' ? t('Administrateur') : t('Technicien') %></div>

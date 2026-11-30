@@ -18,7 +18,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 
 function layout(title, lines, cta) {
   const body = lines.map((l) => `<p style="margin:0 0 14px;line-height:1.55">${esc(l)}</p>`).join('');
-  const button = cta ? `<p style="margin:22px 0"><a href="${esc(cta.url)}" style="background:#d9480f;color:#fff;text-decoration:none;padding:11px 18px;border-radius:6px;font-weight:600;display:inline-block">${esc(cta.label)}</a></p>` : '';
+  const button = cta ? `<p style="margin:22px 0"><a href="${esc(cta.url)}" style="background:#1d5bd6;color:#fff;text-decoration:none;padding:11px 18px;border-radius:6px;font-weight:600;display:inline-block">${esc(cta.label)}</a></p>` : '';
   return `<div style="font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:#f4f5f7;padding:28px 12px">
   <div style="max-width:560px;margin:0 auto;background:#fff;border:1px solid #e3e6ea;border-radius:8px;padding:28px;color:#14171c">
   <div style="font-weight:800;font-size:18px;letter-spacing:-.2px;margin-bottom:18px">${esc(COMPANY.name)}</div>
