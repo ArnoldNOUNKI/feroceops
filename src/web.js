@@ -97,6 +97,7 @@ const STATUS = {
   invoice: { a_payer: ['À payer', 'amber'], payee: ['Payée', 'green'], annulee: ['Annulée', 'gray'] },
   contract: { actif: ['Actif', 'green'], suspendu: ['Suspendu', 'amber'], termine: ['Terminé', 'gray'] },
   asset: { ok: ['Opérationnel', 'green'], attention: ['À surveiller', 'amber'], incident: ['Incident', 'red'], hors_service: ['Hors service', 'gray'] },
+  remote: { demandee: ['En attente d\'un technicien', 'blue'], en_cours: ['En cours', 'amber'], terminee: ['Terminée', 'green'], annulee: ['Annulée', 'gray'], expiree: ['Expirée', 'gray'] },
   lead: { nouveau: ['Nouveau', 'blue'], contacte: ['Contacté', 'amber'], converti: ['Converti', 'green'], perdu: ['Perdu', 'gray'] },
   priority: { basse: ['Basse', 'gray'], normale: ['Normale', 'blue'], haute: ['Haute', 'amber'], critique: ['Critique', 'red'] },
 };

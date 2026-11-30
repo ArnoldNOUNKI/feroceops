@@ -11,6 +11,7 @@ const pay = require('../pay');
 const money = require('../money');
 const { CATEGORIES, CATEGORY, UNITS } = require('../catalog');
 const { PUBLIC_URL } = require('../config');
+const R = require('../remote');
 
 const r = express.Router();
 r.use(W.requireStaff);
@@ -26,6 +27,7 @@ function navCounts() {
     requests: one("SELECT COUNT(*) n FROM requests WHERE status IN ('nouvelle','en_etude')").n,
     tickets: one("SELECT COUNT(*) n FROM tickets WHERE status IN ('ouvert','en_cours')").n,
     leads: one("SELECT COUNT(*) n FROM leads WHERE status='nouveau'").n,
+    remote: one("SELECT COUNT(*) n FROM remote_sessions WHERE status='demandee'").n,
   };
 }
 
@@ -41,6 +43,7 @@ r.get('/', (req, res) => {
       quotesOut: one("SELECT COUNT(*) n FROM quotes WHERE status='envoye'").n,
       clients: one('SELECT COUNT(*) n FROM orgs').n,
       leads: one("SELECT COUNT(*) n FROM leads WHERE status='nouveau'").n,
+    remote: one("SELECT COUNT(*) n FROM remote_sessions WHERE status='demandee'").n,
       due: byCur("SELECT currency, SUM(total_cents) s FROM invoices WHERE status='a_payer' GROUP BY currency"),
       mrr: byCur("SELECT currency, SUM(monthly_cents) s FROM contracts WHERE status='actif' GROUP BY currency"),
       paidMonth: byCur("SELECT currency, SUM(total_cents) s FROM invoices WHERE status='payee' AND paid_at >= date('now','start of month') GROUP BY currency"),
@@ -365,6 +368,53 @@ r.get('/documents/:id', (req, res) => {
   if (!d) return notFound(res);
   audit(req, 'document.telecharge', d.name, d.org_id);
   F.sendDoc(res, d);
+});
+
+/* ---------- Prises en main à distance ---------- */
+const remoteRow = (id) => one(`SELECT s.*, o.name org, u.name client, u.email client_email, u.phone client_phone, t.ref ticket_ref, k.name tech
+  FROM remote_sessions s JOIN orgs o ON o.id=s.org_id LEFT JOIN users u ON u.id=s.user_id LEFT JOIN tickets t ON t.id=s.ticket_id LEFT JOIN users k ON k.id=s.tech_id WHERE s.id=?`, id);
+r.get('/prises-en-main', (req, res) => {
+  res.render('console/remote', {
+    title: res.locals.t('Prises en main'), enabled: R.enabled(), host: R.HOST,
+    active: all(`SELECT s.*, o.name org, k.name tech FROM remote_sessions s JOIN orgs o ON o.id=s.org_id LEFT JOIN users k ON k.id=s.tech_id WHERE s.status IN ('demandee','en_cours') ORDER BY s.status='en_cours', s.id`),
+    history: all(`SELECT s.*, o.name org, k.name tech FROM remote_sessions s JOIN orgs o ON o.id=s.org_id LEFT JOIN users k ON k.id=s.tech_id WHERE s.status NOT IN ('demandee','en_cours') ORDER BY s.id DESC LIMIT 100`),
+  });
+});
+r.get('/prises-en-main/:id', (req, res) => {
+  const sess = remoteRow(Number(req.params.id));
+  if (!sess) return notFound(res);
+  res.render('console/remote-session', { title: sess.ref, sess, creds: null });
+});
+// Les identifiants ne sont déchiffrés qu'à la demande du technicien, et chaque affichage est journalisé
+function revealCreds(req, res, sess) {
+  const creds = sess.secret ? JSON.parse(S.openText(sess.secret)) : null;
+  audit(req, 'prise_en_main.identifiants_affiches', sess.ref, sess.org_id);
+  res.set('Cache-Control', 'no-store');
+  res.render('console/remote-session', { title: sess.ref, sess: remoteRow(sess.id), creds });
+}
+r.post('/prises-en-main/:id/prendre', (req, res) => {
+  const sess = one("SELECT * FROM remote_sessions WHERE id=? AND status IN ('demandee','en_cours')", Number(req.params.id));
+  if (!sess) return notFound(res);
+  if (sess.status === 'demandee') {
+    run("UPDATE remote_sessions SET status='en_cours', tech_id=?, started_at=datetime('now') WHERE id=?", req.user.id, sess.id);
+    audit(req, 'prise_en_main.demarree', sess.ref, sess.org_id);
+    const u = one('SELECT email, name FROM users WHERE id=?', sess.user_id);
+    if (u) mail.send(u.email, `Un technicien se connecte à votre appareil (${sess.ref})`, [`${req.user.name} va se connecter dans un instant. Acceptez la connexion dans RustDesk.`, 'Vous pouvez retirer votre autorisation à tout moment depuis votre espace ou en fermant RustDesk.'], { label: 'Suivre la session', url: `${PUBLIC_URL}/espace/prise-en-main` });
+  }
+  revealCreds(req, res, sess);
+});
+r.post('/prises-en-main/:id/terminer', (req, res) => {
+  const sess = one("SELECT * FROM remote_sessions WHERE id=? AND status IN ('demandee','en_cours')", Number(req.params.id));
+  if (!sess) return notFound(res);
+  const summary = clean(req.body.summary, 5000);
+  if (!summary) { W.flash(res, 'err', res.locals.t('Rédigez un compte rendu avant de clore la session.')); return res.redirect(`/console/prises-en-main/${sess.id}`); }
+  run("UPDATE remote_sessions SET status='terminee', secret=NULL, summary=?, ended_at=datetime('now'), ended_by='technicien', tech_id=COALESCE(tech_id, ?) WHERE id=?", summary, req.user.id, sess.id);
+  if (sess.ticket_id) T.addMessage('ticket', sess.ticket_id, req.user.id, `${res.locals.t('Compte rendu de la prise en main')} ${sess.ref} :\n${summary}`);
+  audit(req, 'prise_en_main.terminee', sess.ref, sess.org_id);
+  const u = one('SELECT email FROM users WHERE id=?', sess.user_id);
+  if (u) mail.send(u.email, `Prise en main ${sess.ref} terminée`, [summary, 'Par sécurité, fermez RustDesk : un nouveau mot de passe sera généré à la prochaine ouverture.'], { label: 'Mon espace', url: `${PUBLIC_URL}/espace/prise-en-main` });
+  W.flash(res, 'ok', res.locals.t('Session close. Les identifiants ont été effacés.'));
+  res.redirect('/console/prises-en-main');
 });
 
 /* ---------- Prospects (formulaire de devis du site) ---------- */

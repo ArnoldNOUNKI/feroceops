@@ -1,0 +1,20 @@
+<%- include('../partials/app-start') %>
+<div class="topbar"><div><h1><%= t('Prises en main') %></h1><div class="sub"><%= enabled ? t('Serveur') + ' : ' + host : t('Serveur non configuré : définissez REMOTE_HOST et REMOTE_KEY.') %></div></div></div>
+<% if (!enabled) { %><div class="alert alert-warn"><%= t('Déployez le serveur décrit dans deploy/rustdesk, puis renseignez REMOTE_HOST et REMOTE_KEY dans Coolify.') %></div><% } %>
+<div class="card">
+  <div class="card-head"><h2><%= t('En attente et en cours') %></h2></div>
+  <% if (!active.length) { %><div class="empty"><%= t('Aucune demande en attente.') %></div><% } else { %>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= t('Référence') %></th><th><%= t('Client') %></th><th><%= t('Appareil') %></th><th><%= t('Statut') %></th><th><%= t('Technicien') %></th><th><%= t('Autorisée le') %></th></tr></thead>
+    <tbody><% active.forEach((s) => { %><tr class="link" data-href="/console/prises-en-main/<%= s.id %>"><td class="ref"><%= s.ref %></td><td><a href="/console/prises-en-main/<%= s.id %>"><%= s.org %></a></td><td class="small"><%= ({ windows: 'Windows', macos: 'macOS', linux: 'Linux', android: 'Android' })[s.platform] || s.platform %><%= s.device ? ' · ' + s.device : '' %></td><td><%- badge('remote', s.status) %></td><td class="small"><%= s.tech || '—' %></td><td class="small muted"><%= datetime(s.consent_at) %></td></tr><% }) %></tbody>
+  </table></div><% } %>
+</div>
+<div class="card">
+  <div class="card-head"><h2><%= t('Historique') %></h2></div>
+  <% if (!history.length) { %><div class="empty"><%= t('Aucune session terminée.') %></div><% } else { %>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= t('Référence') %></th><th><%= t('Client') %></th><th><%= t('Statut') %></th><th><%= t('Technicien') %></th><th><%= t('Durée') %></th><th><%= t('Fin') %></th></tr></thead>
+    <tbody><% history.forEach((s) => { const d = s.started_at && s.ended_at ? Math.round((new Date(s.ended_at + 'Z') - new Date(s.started_at + 'Z')) / 60000) : null; %><tr class="link" data-href="/console/prises-en-main/<%= s.id %>"><td class="ref"><%= s.ref %></td><td><%= s.org %></td><td><%- badge('remote', s.status) %></td><td class="small"><%= s.tech || '—' %></td><td class="small"><%= d !== null ? d + ' min' : '—' %></td><td class="small muted"><%= datetime(s.ended_at) %> · <%= s.ended_by || '' %></td></tr><% }) %></tbody>
+  </table></div><% } %>
+</div>
+<%- include('../partials/app-end') %>

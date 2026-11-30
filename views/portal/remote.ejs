@@ -1,0 +1,85 @@
+<%- include('../partials/app-start') %>
+<div class="topbar"><div><h1><%= t('Prise en main à distance') %></h1><div class="sub"><%= t('Un technicien voit et contrôle votre appareil, uniquement avec votre accord et pendant la durée que vous choisissez.') %></div></div></div>
+<% if (!enabled) { %>
+  <div class="card empty"><%- include('../partials/icon', { n: 'clock' }) %><div><%= t('La prise en main à distance n\'est pas encore activée. Ouvrez un ticket : nous vous contacterons.') %></div><a href="/espace/tickets/nouveau"><%= t('Ouvrir un ticket') %></a></div>
+<% } else { %>
+<% if (isIOS) { %><div class="alert alert-warn"><%= t('Un iPhone ou un iPad ne peut pas être contrôlé à distance : Apple l\'interdit à toutes les applications. Pour un problème sur cet appareil, ouvrez un ticket, nous vous guiderons en visioconférence.') %></div><% } %>
+<div class="grid g-main">
+  <div>
+    <div class="card">
+      <div class="card-head"><h2><%= t('1. Installez l\'outil de prise en main') %></h2></div>
+      <div class="card-pad">
+        <div class="tabs" style="margin-top:-6px">
+          <% Object.entries(PLATFORMS).forEach(([k, p]) => { %><a class="<%= os === k ? 'on' : '' %>" href="?appareil=<%= k %><%= ticketId ? '&ticket=' + ticketId : '' %>"><%= p.label %></a><% }) %>
+          <a class="" href="#ios"><%= t('iPhone / iPad') %></a>
+        </div>
+        <% if (os === 'windows') { %>
+          <p><%= t('Ouvrez PowerShell (clic droit sur le menu Démarrer → Terminal) et collez :') %></p>
+          <div class="copybox"><code><%= oneLiners.windows %></code><button class="btn btn-sm" data-copy="<%= oneLiners.windows %>"><%= t('Copier') %></button></div>
+          <p class="hint"><%= t('Aucune installation ni droit administrateur : le programme officiel RustDesk est téléchargé puis lancé, déjà relié à notre serveur.') %> <a href="/prise-en-main/windows.ps1" target="_blank"><%= t('Lire le script') %></a></p>
+        <% } else if (os === 'macos') { %>
+          <p><%= t('Ouvrez Terminal (Applications → Utilitaires) et collez :') %></p>
+          <div class="copybox"><code><%= oneLiners.macos %></code><button class="btn btn-sm" data-copy="<%= oneLiners.macos %>"><%= t('Copier') %></button></div>
+          <p class="hint"><%= t('Autorisez ensuite RustDesk dans Réglages Système → Confidentialité et sécurité → Enregistrement de l\'écran et Accessibilité.') %> <a href="/prise-en-main/macos.sh" target="_blank"><%= t('Lire le script') %></a></p>
+        <% } else if (os === 'linux') { %>
+          <p><%= t('Dans un terminal, collez :') %></p>
+          <div class="copybox"><code><%= oneLiners.linux %></code><button class="btn btn-sm" data-copy="<%= oneLiners.linux %>"><%= t('Copier') %></button></div>
+          <p class="hint"><%= t('Compatible Debian, Ubuntu, Fedora, openSUSE et autres distributions. Sous Wayland, acceptez le partage d\'écran quand il est demandé.') %> <a href="/prise-en-main/linux.sh" target="_blank"><%= t('Lire le script') %></a></p>
+        <% } else { %>
+          <ol class="small" style="padding-left:18px">
+            <li><%- t('Téléchargez l\'APK officiel « universal » sur <a href="{url}" target="_blank" rel="noopener">la page des versions RustDesk</a> et installez-le.', { url: releases }) %></li>
+            <li><%= t('Copiez la configuration ci-dessous, puis dans RustDesk : Réglages → Serveur ID/Relais → Importer.') %></li>
+            <li><%= t('Touchez « Démarrer le service », acceptez la capture d\'écran et activez le service d\'accessibilité « RustDesk Input ».') %></li>
+          </ol>
+          <div class="copybox"><code style="word-break:break-all"><%= cfg %></code><button class="btn btn-sm" data-copy="<%= cfg %>"><%= t('Copier') %></button></div>
+        <% } %>
+        <details style="margin-top:14px"><summary class="small muted" style="cursor:pointer"><%= t('Réglage manuel (si le script ne fonctionne pas)') %></summary>
+          <dl class="kv small" style="margin-top:10px"><dt><%= t('Serveur ID') %></dt><dd class="mono"><%= host %></dd><dt><%= t('Serveur relais') %></dt><dd class="mono"><%= host %>:21117</dd><dt><%= t('Clé') %></dt><dd class="mono" style="word-break:break-all"><%= key %></dd></dl>
+        </details>
+        <p id="ios" class="small muted" style="margin:14px 0 0;border-top:1px solid var(--line-2);padding-top:12px"><%- include('../partials/icon', { n: 'mobile' }) %> <%= t('iPhone / iPad : Apple ne permet à aucune application d\'être contrôlée à distance. Ouvrez un ticket, nous vous guiderons en visioconférence.') %></p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2><%= t('2. Autorisez la connexion') %></h2></div>
+      <form class="card-pad" method="post" action="/espace/prise-en-main">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <p class="small muted"><%= t('Recopiez l\'ID et le mot de passe à usage unique affichés par RustDesk. Ils sont chiffrés et effacés dès la fin de la session.') %></p>
+        <div class="row">
+          <div class="field"><label><%= t('ID affiché par RustDesk') %></label><input type="text" name="rd_id" inputmode="numeric" required placeholder="123 456 789" class="mono" autocomplete="off"></div>
+          <div class="field"><label><%= t('Mot de passe à usage unique') %></label><input type="text" name="rd_pw" required class="mono" autocomplete="off" spellcheck="false"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label><%= t('Appareil') %></label><select name="platform"><% Object.entries(PLATFORMS).forEach(([k, p]) => { %><option value="<%= k %>" <%= os === k ? 'selected' : '' %>><%= p.label %></option><% }) %></select></div>
+          <div class="field"><label><%= t('Nom de l\'appareil (facultatif)') %></label><input type="text" name="device" maxlength="80" placeholder="<%= t('Ex. : PC comptabilité') %>"></div>
+        </div>
+        <div class="field"><label><%= t('Ticket concerné') %></label><select name="ticket_id"><option value=""><%= t('Aucun') %></option><% tickets.forEach((x) => { %><option value="<%= x.id %>" <%= ticketId === x.id ? 'selected' : '' %>><%= x.ref %> — <%= x.subject %></option><% }) %></select></div>
+        <div class="field"><label><%= t('Que doit faire le technicien ?') %></label><textarea name="reason" rows="3" style="min-height:70px"></textarea></div>
+        <label class="check" style="margin-bottom:16px"><input type="checkbox" name="consent" value="1" required> <span><%= t('J\'autorise un technicien FeroceOps à voir et contrôler cet appareil. Je peux retirer cette autorisation à tout moment ; elle expire seule au bout d\'une heure si personne ne se connecte.') %></span></label>
+        <button class="btn btn-primary btn-lg"><%- include('../partials/icon', { n: 'lock' }) %><%= t('Autoriser la prise en main') %></button>
+      </form>
+    </div>
+  </div>
+  <aside>
+    <div class="card card-pad">
+      <h3><%= t('Votre sécurité') %></h3>
+      <ul class="small" style="padding-left:18px;margin:0">
+        <li><%= t('Connexion chiffrée de bout en bout via le serveur privé FeroceOps.') %></li>
+        <li><%= t('Vous acceptez chaque connexion à l\'écran et voyez tout ce que fait le technicien.') %></li>
+        <li><%= t('Fermer RustDesk coupe la session immédiatement.') %></li>
+        <li><%= t('Nous ne vous appellerons jamais pour vous demander une prise en main que vous n\'avez pas sollicitée.') %></li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3><%= t('Mes sessions') %></h3></div>
+      <% if (!sessions.length) { %><div class="empty small"><%= t('Aucune session.') %></div><% } else { %>
+      <table class="table"><tbody><% sessions.forEach((s) => { %>
+        <tr><td class="small"><span class="mono muted"><%= s.ref %></span><br><%= PLATFORMS[s.platform] ? PLATFORMS[s.platform].label : s.platform %><%= s.device ? ' · ' + s.device : '' %><br><%- badge('remote', s.status) %> <span class="faint"><%= datetime(s.created_at) %></span>
+          <% if (s.tech) { %><br><span class="muted"><%= t('Technicien') %> : <%= s.tech %></span><% } %>
+          <% if (s.summary) { %><div style="margin-top:6px"><%- nl2br(s.summary) %></div><% } %>
+          <% if (['demandee', 'en_cours'].includes(s.status)) { %><form method="post" action="/espace/prise-en-main/<%= s.id %>/terminer" style="margin-top:8px"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-danger"><%= t('Retirer l\'autorisation') %></button></form><% } %></td></tr>
+      <% }) %></tbody></table><% } %>
+    </div>
+  </aside>
+</div>
+<% } %>
+<%- include('../partials/app-end') %>

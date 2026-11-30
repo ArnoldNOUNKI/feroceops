@@ -61,8 +61,11 @@ app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
 // Nettoyage périodique : sessions expirées, devis échus
 setInterval(() => {
   run("DELETE FROM sessions WHERE expires_at < datetime('now') OR seen_at < datetime('now','-1 day')");
+  // Prise en main : une autorisation non utilisée expire au bout d'une heure, une session ouverte est close après 8 h
+  run("UPDATE remote_sessions SET status='expiree', secret=NULL, ended_at=datetime('now'), ended_by='auto' WHERE status='demandee' AND created_at < datetime('now','-60 minutes')");
+  run("UPDATE remote_sessions SET status='terminee', secret=NULL, ended_at=datetime('now'), ended_by='auto' WHERE status='en_cours' AND started_at < datetime('now','-8 hours')");
   run("UPDATE quotes SET status='expire' WHERE status='envoye' AND valid_until IS NOT NULL AND valid_until < date('now')");
-}, 15 * 60e3).unref();
+}, 5 * 60e3).unref();
 
 if (require.main === module) app.listen(PORT, () => console.log(`FeroceOps en ligne sur :${PORT}`));
 module.exports = app;

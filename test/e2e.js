@@ -10,7 +10,7 @@ const assert = require('assert');
 const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'feroceops-test-'));
 const PORT = 3900 + Math.floor(Math.random() * 90);
 const BASE = `http://localhost:${PORT}`;
-const env = { ...process.env, DATA_DIR: DATA, PORT: String(PORT), ADMIN_EMAIL: 'admin@test.local', ADMIN_PASSWORD: 'Admin-Test-2026!x', NODE_ENV: 'test', SMTP_HOST: '' };
+const env = { ...process.env, DATA_DIR: DATA, PORT: String(PORT), ADMIN_EMAIL: 'admin@test.local', ADMIN_PASSWORD: 'Admin-Test-2026!x', NODE_ENV: 'test', SMTP_HOST: '', REMOTE_HOST: 'remote.test.local', REMOTE_KEY: 'OeVuKk5nlHiXp+APNn0Y3pC1Iwpwn44JGqrQCsWqmBw=' };
 const root = path.join(__dirname, '..');
 
 class Client {
@@ -162,6 +162,39 @@ const step = (name) => { ok++; console.log(`  ✓ ${name}`); };
     step('contrat ajouté au client');
     assert.match((await adm.get('/console/journal')).body, /devis\.accepte/);
     step('journal d\'audit alimenté');
+
+    /* ---------- Prise en main à distance ---------- */
+    const ps1 = await anon.get('/prise-en-main/windows.ps1');
+    assert.match(ps1.body, /rustdesk-host=remote\.test\.local,key=OeVuKk5nlHiXp\+APNn0Y3pC1Iwpwn44JGqrQCsWqmBw=,\.exe/);
+    assert.match((await anon.get('/prise-en-main/linux.sh')).body, /rustdesk --config/);
+    step('lanceurs préconfigurés Windows / Linux');
+    assert.strictEqual((await cli.get('/espace/prise-en-main?appareil=macos')).status, 200);
+    r = await cli.post('/espace/prise-en-main', { rd_id: '123 456 789', rd_pw: 'k7Pq2x', platform: 'windows', ticket_id: tkId }, { from: '/espace/prise-en-main' });
+    assert.match((await cli.get('/espace/prise-en-main')).body, /Cochez la case/);
+    r = await cli.post('/espace/prise-en-main', { rd_id: '123 456 789', rd_pw: 'k7Pq2x', platform: 'windows', ticket_id: tkId, device: 'PC accueil', consent: '1' }, { from: '/espace/prise-en-main' });
+    assert.strictEqual(r.location, '/espace/prise-en-main');
+    const Database = require('better-sqlite3');
+    const tdb = new Database(path.join(DATA, 'feroceops.db'), { readonly: true });
+    const rs = tdb.prepare('SELECT * FROM remote_sessions ORDER BY id DESC').get();
+    assert.ok(rs.secret && !rs.secret.includes('k7Pq2x') && !rs.secret.includes('123456789'));
+    step('autorisation avec consentement, identifiants chiffrés en base');
+    assert.match((await adm.get('/console/prises-en-main')).body, /PC accueil/);
+    assert.doesNotMatch((await adm.get(`/console/prises-en-main/${rs.id}`)).body, /k7Pq2x/);
+    r = await adm.post(`/console/prises-en-main/${rs.id}/prendre`, {}, { from: `/console/prises-en-main/${rs.id}` });
+    assert.match(r.body, /k7Pq2x/);
+    assert.match(r.body, /123 456 789/);
+    step('identifiants révélés au technicien uniquement sur action');
+    r = await adm.post(`/console/prises-en-main/${rs.id}/terminer`, { summary: 'Pilote d\'imprimante réinstallé.' }, { from: `/console/prises-en-main/${rs.id}` });
+    assert.strictEqual(tdb.prepare('SELECT secret, status FROM remote_sessions WHERE id=?').get(rs.id).secret, null);
+    assert.match((await cli.get(`/espace/tickets/${tkId}`)).body, /Pilote d&#39;imprimante réinstallé/);
+    assert.match((await adm.get('/console/journal')).body, /prise_en_main\.identifiants_affiches/);
+    tdb.close();
+    step('fin de session : identifiants effacés, compte rendu sur le ticket, audit');
+    r = await cli.post('/espace/prise-en-main', { rd_id: '987654321', rd_pw: 'zz99', platform: 'linux', consent: '1' }, { from: '/espace/prise-en-main' });
+    const rid2 = /prise-en-main\/(\d+)\/terminer/.exec((await cli.get('/espace/prise-en-main')).body)[1];
+    await cli.post(`/espace/prise-en-main/${rid2}/terminer`, {}, { from: '/espace/prise-en-main' });
+    assert.match((await adm.get(`/console/prises-en-main/${rid2}`)).body, /Annulée/);
+    step('le client peut retirer son autorisation');
 
     /* ---------- Protections ---------- */
     const bad = new Client();

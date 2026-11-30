@@ -205,6 +205,27 @@ CREATE TABLE IF NOT EXISTS audit (
   ip TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+CREATE TABLE IF NOT EXISTS remote_sessions (
+  id INTEGER PRIMARY KEY,
+  ref TEXT NOT NULL UNIQUE,
+  org_id INTEGER NOT NULL REFERENCES orgs(id) ON DELETE CASCADE,
+  user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  ticket_id INTEGER REFERENCES tickets(id) ON DELETE SET NULL,
+  tech_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  platform TEXT NOT NULL,
+  device TEXT NOT NULL DEFAULT '',
+  reason TEXT NOT NULL DEFAULT '',
+  secret TEXT,
+  status TEXT NOT NULL DEFAULT 'demandee' CHECK (status IN ('demandee','en_cours','terminee','annulee','expiree')),
+  consent_at TEXT NOT NULL,
+  consent_ip TEXT,
+  started_at TEXT,
+  ended_at TEXT,
+  ended_by TEXT,
+  summary TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_rs_status ON remote_sessions(status);
 CREATE TABLE IF NOT EXISTS counters (name TEXT PRIMARY KEY, value INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_req_org ON requests(org_id, status);
 CREATE INDEX IF NOT EXISTS idx_tk_org ON tickets(org_id, status);

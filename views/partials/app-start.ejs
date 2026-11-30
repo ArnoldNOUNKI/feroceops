@@ -16,6 +16,7 @@
         <div class="grp"><%= t('Opérations') %></div>
         <a class="<%= on('/console/demandes') %>" href="/console/demandes"><%- include('icon', { n: 'inbox' }) %><%= t('Demandes') %><% if (C.requests) { %><span class="cnt"><%= C.requests %></span><% } %></a>
         <a class="<%= on('/console/tickets') %>" href="/console/tickets"><%- include('icon', { n: 'ticket' }) %><%= t('Tickets') %><% if (C.tickets) { %><span class="cnt"><%= C.tickets %></span><% } %></a>
+        <a class="<%= on('/console/prises-en-main') %>" href="/console/prises-en-main"><%- include('icon', { n: 'zap' }) %><%= t('Prises en main') %><% if (C.remote) { %><span class="cnt"><%= C.remote %></span><% } %></a>
         <a class="<%= on('/console/clients') %>" href="/console/clients"><%- include('icon', { n: 'users' }) %><%= t('Clients') %></a>
         <div class="grp"><%= t('Commercial') %></div>
         <a class="<%= on('/console/prospects') %>" href="/console/prospects"><%- include('icon', { n: 'target' }) %><%= t('Prospects') %><% if (C.leads) { %><span class="cnt"><%= C.leads %></span><% } %></a>
@@ -38,6 +39,7 @@
         <div class="grp"><%= t('Suivi') %></div>
         <a class="<%= on('/espace/demandes') %>" href="/espace/demandes"><%- include('icon', { n: 'inbox' }) %><%= t('Mes demandes') %></a>
         <a class="<%= on('/espace/tickets') %>" href="/espace/tickets"><%- include('icon', { n: 'lifebuoy' }) %><%= t('Assistance') %></a>
+        <a class="<%= on('/espace/prise-en-main') %>" href="/espace/prise-en-main"><%- include('icon', { n: 'zap' }) %><%= t('Prise en main') %></a>
         <a class="<%= on('/espace/parc') %>" href="/espace/parc"><%- include('icon', { n: 'box' }) %><%= t('Contrats & parc') %></a>
         <div class="grp"><%= t('Administratif') %></div>
         <a class="<%= on('/espace/devis') %>" href="/espace/devis"><%- include('icon', { n: 'file' }) %><%= t('Devis') %></a>

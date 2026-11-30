@@ -16,6 +16,15 @@ Site public, espace client et console d'équipe pour l'ESN FeroceOps : infogéra
 - Coffre de documents chiffré (dossiers contrats, rapports, accès…)
 - Gestion de l'organisation : invitation de collaborateurs, responsable / collaborateur
 
+**Prise en main à distance** (`/espace/prise-en-main`, `/console/prises-en-main`)
+- Serveur RustDesk auto-hébergé (`deploy/rustdesk`), connexions chiffrées uniquement
+- Lanceurs préconfigurés : une ligne PowerShell (Windows, sans installation), Terminal (macOS), sudo (Linux) ; configuration à importer sur Android
+- Le client autorise explicitement la session (consentement horodaté avec IP) et accepte la connexion à l'écran
+- ID et mot de passe à usage unique chiffrés en base, affichés au technicien sur action (journalisé), effacés à la fin
+- Expiration automatique : 1 h sans connexion, 8 h maximum par session ; le client peut retirer son autorisation à tout moment
+- Compte rendu ajouté au ticket et envoyé au client
+- iPhone / iPad : contrôle impossible (restriction Apple, valable pour tous les outils) ; ils peuvent servir de poste technicien
+
 **Console équipe** (`/console`, double authentification obligatoire)
 - Pilotage : files de tickets et de demandes, récurrent mensuel, encaissements, retards
 - Demandes et tickets : assignation, statuts, réponses, notes internes invisibles du client
@@ -46,7 +55,8 @@ Site public, espace client et console d'équipe pour l'ESN FeroceOps : infogéra
    - `ADMIN_EMAIL` / `ADMIN_PASSWORD` : premier administrateur
    - `SMTP_*` pour les e-mails (sinon ils sont écrits dans les journaux)
 4. Déployez, connectez-vous, activez la double authentification (exigée pour la console).
-5. Paiements (facultatif) : Stripe → webhook `https://votre-domaine/paiement/stripe/webhook` sur `checkout.session.completed` ; CinetPay → clés API, l'URL de notification est transmise automatiquement.
+5. Prise en main : déployez `deploy/rustdesk` (voir son README), puis renseignez `REMOTE_HOST` et `REMOTE_KEY`.
+6. Paiements (facultatif) : Stripe → webhook `https://votre-domaine/paiement/stripe/webhook` sur `checkout.session.completed` ; CinetPay → clés API, l'URL de notification est transmise automatiquement.
 
 Sauvegarde : le volume `/data` suffit (avec `DOCS_KEY` conservée à part).
 
@@ -56,7 +66,7 @@ Sauvegarde : le volume `/data` suffit (avec `DOCS_KEY` conservée à part).
 npm install
 ADMIN_EMAIL=admin@local.test ADMIN_PASSWORD='Admin-Local-2026!' npm run dev
 npm run seed -- --demo     # client de démo : demo@client.test / Demo-Client-2026!
-npm test                   # 27 vérifications de bout en bout
+npm test                   # 32 vérifications de bout en bout
 node scripts/i18n-extract.js   # textes sans traduction anglaise
 ```
 

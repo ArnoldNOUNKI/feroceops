@@ -1,0 +1,17 @@
+# Serveur de prise en main FeroceOps (RustDesk OSS : annuaire hbbs + relais hbbr dans un seul conteneur)
+# Réseau « host » : nécessaire pour l'UDP et pour voir les vraies adresses IP des postes.
+services:
+  rustdesk:
+    image: rustdesk/rustdesk-server-s6:latest
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      # Nom DNS public du serveur (enregistrement A vers le VPS), suivi du port du relais
+      - RELAY=${RUSTDESK_HOST:?Définissez RUSTDESK_HOST, ex. remote.feroceops.com}:21117
+      # Refuse toute connexion d'un client qui n'a pas la clé publique du serveur
+      - ENCRYPTED_ONLY=1
+    volumes:
+      # Contient la paire de clés id_ed25519 / id_ed25519.pub : à sauvegarder
+      - rustdesk-data:/data
+volumes:
+  rustdesk-data:

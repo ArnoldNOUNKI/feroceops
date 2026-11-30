@@ -84,6 +84,15 @@ r.get('/sitemap.xml', (req, res) => {
   res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${esc(PUBLIC_URL + p)}</loc></url>`).join('\n')}\n</urlset>\n`);
 });
 
+/* ---------- Lanceurs de prise en main préconfigurés (ne contiennent que l'adresse et la clé publique du serveur) ---------- */
+const R = require('../remote');
+r.get(['/prise-en-main/windows.ps1', '/prise-en-main/macos.sh', '/prise-en-main/linux.sh'], (req, res) => {
+  if (!R.enabled()) return res.status(404).type('text').send('# Prise en main non configurée\n');
+  const os = req.path.split('/').pop().split('.')[0];
+  res.set({ 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-cache', 'Content-Disposition': `inline; filename="feroceops-${os}.${os === 'windows' ? 'ps1' : 'sh'}"` });
+  res.send(R.scripts[os]());
+});
+
 /* ---------- Retours des prestataires de paiement ---------- */
 r.post('/paiement/stripe/webhook', express.raw({ type: '*/*', limit: '1mb' }), async (req, res) => {
   try { res.json(await pay.stripeWebhook(req.body.toString('utf8'), req.headers['stripe-signature'])); }

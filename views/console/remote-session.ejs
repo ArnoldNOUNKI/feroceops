@@ -1,0 +1,53 @@
+<%- include('../partials/app-start') %>
+<div class="topbar">
+  <div><div class="crumbs"><a href="/console/prises-en-main"><%= t('Prises en main') %></a> / <span class="mono"><%= sess.ref %></span></div><h1><%= sess.org %></h1>
+    <div class="status-line" style="margin-top:8px"><%- badge('remote', sess.status) %> <span class="small muted"><%= ({ windows: 'Windows', macos: 'macOS', linux: 'Linux', android: 'Android' })[sess.platform] || sess.platform %><%= sess.device ? ' · ' + sess.device : '' %></span><% if (sess.ticket_ref) { %> <a class="small" href="/console/tickets/<%= sess.ticket_id %>"><%= sess.ticket_ref %></a><% } %></div></div>
+</div>
+<div class="grid g-main">
+  <div>
+    <% if (['demandee', 'en_cours'].includes(sess.status)) { %>
+      <div class="card card-pad">
+        <% if (creds) { %>
+          <h2><%- include('../partials/icon', { n: 'key' }) %> <%= t('Identifiants de connexion') %></h2>
+          <div class="grid g-2" style="margin:14px 0">
+            <div><div class="small muted"><%= t('ID RustDesk') %></div><div class="copybox"><code style="font-size:20px"><%= creds.id.replace(/(\d{3})(?=\d)/g, '$1 ') %></code><button class="btn btn-sm" data-copy="<%= creds.id %>"><%= t('Copier') %></button></div></div>
+            <div><div class="small muted"><%= t('Mot de passe à usage unique') %></div><div class="copybox"><code style="font-size:20px"><%= creds.pw %></code><button class="btn btn-sm" data-copy="<%= creds.pw %>"><%= t('Copier') %></button></div></div>
+          </div>
+          <p class="small muted" style="margin:0"><%= t('Dans votre client RustDesk (configuré sur le même serveur), saisissez l\'ID puis le mot de passe. Le client doit accepter la connexion à l\'écran. Cet affichage a été journalisé.') %></p>
+        <% } else if (sess.status === 'demandee') { %>
+          <h2><%= t('Le client attend un technicien') %></h2>
+          <p class="small muted"><%= t('Autorisée par {name} le {date}. L\'autorisation expire une heure après sa création.', { name: sess.client || '—', date: datetime(sess.consent_at) }) %></p>
+          <form method="post" action="/console/prises-en-main/<%= sess.id %>/prendre"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-primary btn-lg"><%- include('../partials/icon', { n: 'zap' }) %><%= t('Prendre la main') %></button></form>
+        <% } else { %>
+          <h2><%= t('Session en cours') %></h2>
+          <p class="small muted"><%= t('Démarrée le {date} par {name}.', { date: datetime(sess.started_at), name: sess.tech || '—' }) %></p>
+          <form method="post" action="/console/prises-en-main/<%= sess.id %>/prendre"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn"><%- include('../partials/icon', { n: 'eye' }) %><%= t('Afficher les identifiants') %></button></form>
+        <% } %>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2><%= t('Clore la session') %></h2></div>
+        <form class="card-pad" method="post" action="/console/prises-en-main/<%= sess.id %>/terminer">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <div class="field"><label><%= t('Compte rendu (visible par le client)') %></label><textarea name="summary" rows="5" required placeholder="<%= t('Diagnostic, actions réalisées, recommandations…') %>"></textarea></div>
+          <p class="hint" style="margin-top:-8px"><%= t('Le compte rendu est ajouté au ticket lié et envoyé au client. Les identifiants sont effacés.') %></p>
+          <button class="btn btn-dark"><%= t('Terminer la session') %></button>
+        </form>
+      </div>
+    <% } else { %>
+      <div class="card card-pad">
+        <h2><%= t('Compte rendu') %></h2>
+        <div><%- sess.summary ? nl2br(sess.summary) : '<span class="muted">—</span>' %></div>
+      </div>
+    <% } %>
+  </div>
+  <aside>
+    <div class="card card-pad"><dl class="kv">
+      <dt><%= t('Client') %></dt><dd><%= sess.client || '—' %><br><span class="small"><a href="mailto:<%= sess.client_email %>"><%= sess.client_email %></a><% if (sess.client_phone) { %><br><%= sess.client_phone %><% } %></span></dd>
+      <dt><%= t('Motif') %></dt><dd class="small"><%- sess.reason ? nl2br(sess.reason) : '—' %></dd>
+      <dt><%= t('Consentement') %></dt><dd class="small"><%= datetime(sess.consent_at) %><br><span class="mono faint"><%= sess.consent_ip %></span></dd>
+      <dt><%= t('Technicien') %></dt><dd><%= sess.tech || '—' %></dd>
+      <% if (sess.ended_at) { %><dt><%= t('Fin') %></dt><dd class="small"><%= datetime(sess.ended_at) %> · <%= sess.ended_by %></dd><% } %>
+    </dl></div>
+  </aside>
+</div>
+<%- include('../partials/app-end') %>

@@ -26,6 +26,8 @@ services:
       - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET:-}
       - CINETPAY_API_KEY=${CINETPAY_API_KEY:-}
       - CINETPAY_SITE_ID=${CINETPAY_SITE_ID:-}
+      - REMOTE_HOST=${REMOTE_HOST:-}
+      - REMOTE_KEY=${REMOTE_KEY:-}
     volumes:
       - feroceops-data:/data
     expose:

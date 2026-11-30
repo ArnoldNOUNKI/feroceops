@@ -272,6 +272,10 @@ table { width: 100%; border-collapse: collapse; }
 .reply textarea { min-height: 90px; }
 .reply .actions { justify-content: space-between; margin-top: 10px; }
 
+.copybox { display: flex; align-items: center; gap: 10px; background: var(--navy); color: #dbe7ff; border-radius: 8px; padding: 10px 10px 10px 14px; margin: 6px 0 10px; }
+.copybox code { flex: 1; font: 13.5px var(--mono); overflow-x: auto; white-space: nowrap; }
+.copybox .btn { flex: none; }
+
 /* Documents commerciaux (devis / factures) */
 .docsheet { padding: 34px 38px; }
 .docsheet .top { display: flex; justify-content: space-between; gap: 30px; margin-bottom: 30px; }

@@ -9,6 +9,7 @@ const S = require('../security');
 const mail = require('../mail');
 const pay = require('../pay');
 const { CATEGORIES } = require('../catalog');
+const R = require('../remote');
 const { PUBLIC_URL } = require('../config');
 
 const r = express.Router();
@@ -297,6 +298,45 @@ r.post('/equipe/:id/statut', W.requireOwner, (req, res) => {
   if (!active) run('DELETE FROM sessions WHERE user_id=?', m.id);
   audit(req, active ? 'equipe.reactive' : 'equipe.desactive', m.email);
   res.redirect('/espace/equipe');
+});
+
+/* ---------- Prise en main à distance ---------- */
+r.get('/prise-en-main', (req, res) => {
+  const os = R.PLATFORMS[req.query.appareil] ? req.query.appareil : (/Android/i.test(req.headers['user-agent'] || '') ? 'android' : /Mac OS X/i.test(req.headers['user-agent'] || '') && !/iPhone|iPad/i.test(req.headers['user-agent'] || '') ? 'macos' : /Linux/i.test(req.headers['user-agent'] || '') ? 'linux' : 'windows');
+  res.render('portal/remote', {
+    title: res.locals.t('Prise en main à distance'), enabled: R.enabled(), os, PLATFORMS: R.PLATFORMS, oneLiners: R.oneLiners(), cfg: R.enabled() ? R.configString() : '', host: R.HOST, key: R.KEY, releases: R.RELEASES,
+    isIOS: /iPhone|iPad/i.test(req.headers['user-agent'] || ''),
+    tickets: all("SELECT id, ref, subject FROM tickets WHERE org_id=? AND status NOT IN ('resolu','ferme') ORDER BY id DESC", req.user.org_id),
+    ticketId: Number(req.query.ticket) || null,
+    sessions: all('SELECT s.*, t.ref ticket_ref, u.name tech FROM remote_sessions s LEFT JOIN tickets t ON t.id=s.ticket_id LEFT JOIN users u ON u.id=s.tech_id WHERE s.org_id=? ORDER BY s.id DESC LIMIT 20', req.user.org_id),
+    error: null, v: {},
+  });
+});
+r.post('/prise-en-main', (req, res) => {
+  const t = res.locals.t;
+  if (!R.enabled()) return res.redirect('/espace/prise-en-main');
+  const v = { platform: R.PLATFORMS[req.body.platform] ? req.body.platform : 'windows', device: clean(req.body.device, 80), rd_id: String(req.body.rd_id || '').replace(/\s/g, ''), rd_pw: String(req.body.rd_pw || '').trim(), reason: clean(req.body.reason, 1000), ticket_id: Number(req.body.ticket_id) || null };
+  let error = null;
+  if (!/^\d{6,12}$/.test(v.rd_id)) error = t('L\'ID RustDesk est composé de 9 à 10 chiffres.');
+  else if (v.rd_pw.length < 4 || v.rd_pw.length > 64) error = t('Recopiez le mot de passe à usage unique affiché sous l\'ID.');
+  else if (!req.body.consent) error = t('Cochez la case d\'autorisation pour lancer la prise en main.');
+  if (v.ticket_id && !one('SELECT 1 FROM tickets WHERE id=? AND org_id=?', v.ticket_id, req.user.org_id)) v.ticket_id = null;
+  if (error) { W.flash(res, 'err', error); return res.redirect('/espace/prise-en-main' + (v.ticket_id ? `?ticket=${v.ticket_id}` : '')); }
+  const id = run("INSERT INTO remote_sessions(ref,org_id,user_id,ticket_id,platform,device,reason,secret,consent_at,consent_ip) VALUES(?,?,?,?,?,?,?,?,datetime('now'),?)",
+    nextRef('PEM'), req.user.org_id, req.user.id, v.ticket_id, v.platform, v.device, v.reason, S.sealText(JSON.stringify({ id: v.rd_id, pw: v.rd_pw })), req.ip).lastInsertRowid;
+  const sess = one('SELECT * FROM remote_sessions WHERE id=?', id);
+  audit(req, 'prise_en_main.autorisee', `${sess.ref} (${R.PLATFORMS[v.platform].label}${v.device ? ' — ' + v.device : ''})`);
+  mail.send(mail.TEAM, `Prise en main demandée ${sess.ref} — ${res.locals.org.name}`, [`${req.user.name} attend un technicien (${R.PLATFORMS[v.platform].label}${v.device ? ', ' + v.device : ''}).`, v.reason], { label: 'Prendre la main', url: `${PUBLIC_URL}/console/prises-en-main/${id}` });
+  W.flash(res, 'ok', t('Demande envoyée. Gardez RustDesk ouvert : un technicien va se connecter et vous devrez accepter la connexion à l\'écran.'));
+  res.redirect('/espace/prise-en-main');
+});
+r.post('/prise-en-main/:id/terminer', (req, res) => {
+  const sess = one("SELECT * FROM remote_sessions WHERE id=? AND org_id=? AND status IN ('demandee','en_cours')", Number(req.params.id), req.user.org_id);
+  if (!sess) return res.redirect('/espace/prise-en-main');
+  run("UPDATE remote_sessions SET status=?, secret=NULL, ended_at=datetime('now'), ended_by='client' WHERE id=?", sess.status === 'demandee' ? 'annulee' : 'terminee', sess.id);
+  audit(req, 'prise_en_main.revoquee', sess.ref);
+  W.flash(res, 'ok', res.locals.t('Autorisation retirée. Pour couper immédiatement une connexion en cours, fermez aussi RustDesk.'));
+  res.redirect('/espace/prise-en-main');
 });
 
 module.exports = r;
