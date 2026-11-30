@@ -4,7 +4,7 @@ Site public, espace client et console d'équipe pour l'ESN FeroceOps : infogéra
 
 ## Fonctionnalités
 
-**Site public** (FR / EN) : catalogue de 31 services avec prix en EUR, XAF ou XOF, pages service, « Comment ça marche », engagement sécurité, formulaire de devis, mentions légales, sitemap et robots.txt.
+**Site public** (FR / EN) : catalogue de 70 services en 12 familles avec prix en EUR, XAF ou XOF, pages service, « Comment ça marche », engagement sécurité, formulaire de devis, mentions légales, sitemap et robots.txt.
 
 **Espace client** (`/espace`)
 - Tableau de bord : demandes, tickets, devis à valider, reste à payer, parc
