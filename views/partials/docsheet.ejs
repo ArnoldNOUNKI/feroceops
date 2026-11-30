@@ -1,0 +1,35 @@
+<%# Devis ou facture mis en page (d = devis/facture, items, kind 'devis'|'facture', clientOrg) %>
+<% const sub = items.reduce((s, l) => s + l.total_cents, 0); const tax = d.total_cents - sub; %>
+<div class="card docsheet">
+  <div class="top">
+    <div>
+      <div class="logo" style="margin-bottom:14px"><span class="mark">F</span><span>Feroce<span class="ops">Ops</span></span></div>
+      <div class="small muted"><%= COMPANY.legal %><br><%= COMPANY.address %><br><%= COMPANY.email %><% if (COMPANY.rccm) { %><br>RCCM <%= COMPANY.rccm %><% } %><% if (COMPANY.niu) { %> · NIU <%= COMPANY.niu %><% } %></div>
+    </div>
+    <div class="right">
+      <h2><%= kind === 'devis' ? t('Devis') : t('Facture') %></h2>
+      <div class="mono"><%= d.ref %></div>
+      <div class="small muted" style="margin-top:8px"><%= t('Émis le') %> <%= date(d.created_at) %><br>
+        <% if (kind === 'devis') { %><%= t('Valable jusqu\'au') %> <%= date(d.valid_until) %><% } else { %><%= t('Échéance') %> <%= date(d.due_date) %><% } %></div>
+    </div>
+  </div>
+  <div class="parties">
+    <div><h4><%= t('Client') %></h4><b><%= clientOrg.name %></b><br><span class="small"><%= clientOrg.address || '' %><% if (clientOrg.tax_id) { %><br><%= t('N° fiscal') %> : <%= clientOrg.tax_id %><% } %></span></div>
+    <div><h4><%= t('Objet') %></h4><%= d.title %></div>
+  </div>
+  <div class="table-wrap">
+  <table class="lines">
+    <thead><tr><th><%= t('Désignation') %></th><th class="num"><%= t('Qté') %></th><th class="num"><%= t('Prix unitaire HT') %></th><th class="num"><%= t('Total HT') %></th></tr></thead>
+    <tbody>
+      <% items.forEach((l) => { %><tr><td><%= l.label %></td><td class="num"><%= l.qty %></td><td class="num"><%= money(l.unit_cents, d.currency) %></td><td class="num"><%= money(l.total_cents, d.currency) %></td></tr><% }) %>
+    </tbody>
+  </table>
+  </div>
+  <div class="totals">
+    <div><span><%= t('Total HT') %></span><span><%= money(sub, d.currency) %></span></div>
+    <div><span><%= t('Taxes') %> (<%= d.tax_rate %> %)</span><span><%= money(tax, d.currency) %></span></div>
+    <div class="grand"><span><%= t('Total TTC') %></span><span><%= money(d.total_cents, d.currency) %></span></div>
+  </div>
+  <% if (d.notes) { %><div class="small muted" style="margin-top:26px;border-top:1px solid var(--line);padding-top:14px"><%- nl2br(d.notes) %></div><% } %>
+  <% if (kind === 'facture' && COMPANY.bank) { %><div class="small" style="margin-top:22px"><b><%= t('Coordonnées bancaires') %></b><br><%- nl2br(COMPANY.bank) %><br><%= t('Référence à indiquer') %> : <span class="mono"><%= d.ref %></span></div><% } %>
+</div>

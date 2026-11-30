@@ -1,0 +1,58 @@
+<%- include('../partials/site-header') %>
+<div class="page-head"><div class="wrap">
+  <h1><%= t('Comment ça marche') %></h1>
+  <p><%= t('Toute la relation se passe dans votre espace client : commandes, échanges, devis, factures, documents et suivi de votre parc.') %></p>
+</div></div>
+<section class="section">
+  <div class="wrap">
+    <div class="steps" style="margin-bottom:56px">
+      <div class="step"><h3><%= t('1. Ouvrez votre compte') %></h3><p><%= t('En deux minutes, pour votre entreprise ou votre organisation. Invitez ensuite vos collaborateurs.') %></p></div>
+      <div class="step"><h3><%= t('2. Exprimez le besoin') %></h3><p><%= t('Commandez au catalogue, ouvrez un ticket d\'assistance ou décrivez un projet sur mesure.') %></p></div>
+      <div class="step"><h3><%= t('3. Validez en ligne') %></h3><p><%= t('Le devis arrive dans votre espace. Un clic « Bon pour accord » suffit, la décision est horodatée.') %></p></div>
+      <div class="step"><h3><%= t('4. Suivez et payez') %></h3><p><%= t('Avancement, comptes rendus, factures : tout est au même endroit. Paiement par carte, Mobile Money ou virement.') %></p></div>
+    </div>
+    <div class="grid g-2">
+      <div class="card card-pad">
+        <h2><%- include('../partials/icon', { n: 'lifebuoy' }) %> <%= t('Assistance par ticket') %></h2>
+        <p class="muted"><%= t('Chaque incident a son ticket, sa priorité et son historique. Vous êtes notifié par e-mail à chaque réponse et pouvez joindre captures d\'écran ou journaux.') %></p>
+        <ul class="small">
+          <li><%= t('Priorité critique : prise en charge sous 1 heure pour les contrats d\'infogérance') %></li>
+          <li><%= t('Rattachement du ticket à un équipement de votre parc') %></li>
+          <li><%= t('Réouverture en un clic si le problème revient') %></li>
+        </ul>
+      </div>
+      <div class="card card-pad">
+        <h2><%- include('../partials/icon', { n: 'box' }) %> <%= t('Contrats et parc informatique') %></h2>
+        <p class="muted"><%= t('Retrouvez vos contrats d\'infogérance, leurs engagements de service et l\'inventaire de vos serveurs, postes, pare-feux et sites, avec leur état en temps réel.') %></p>
+        <ul class="small">
+          <li><%= t('Facturation mensuelle automatique des contrats') %></li>
+          <li><%= t('État de chaque équipement : opérationnel, à surveiller, incident') %></li>
+          <li><%= t('Rapports mensuels déposés dans votre coffre') %></li>
+        </ul>
+      </div>
+      <div class="card card-pad">
+        <h2><%- include('../partials/icon', { n: 'invoice' }) %> <%= t('Facturation multi-devises') %></h2>
+        <p class="muted"><%= t('Vos devis et factures sont établis dans la devise de votre pays : euro, franc CFA d\'Afrique centrale (XAF) ou d\'Afrique de l\'Ouest (XOF).') %></p>
+        <ul class="small">
+          <li><%= t('Carte bancaire via Stripe') %></li>
+          <li><%= t('Orange Money, MTN MoMo, Moov, Wave via CinetPay') %></li>
+          <li><%= t('Virement bancaire avec rapprochement par notre équipe') %></li>
+        </ul>
+      </div>
+      <div class="card card-pad">
+        <h2><%- include('../partials/icon', { n: 'folder' }) %> <%= t('Coffre de documents') %></h2>
+        <p class="muted"><%= t('Contrats, rapports d\'audit, schémas réseau, accès : vos documents sont chiffrés individuellement et seuls les membres de votre organisation et l\'équipe en charge y ont accès.') %></p>
+        <ul class="small">
+          <li><%= t('Chiffrement AES-256-GCM, clé conservée hors de la base de données') %></li>
+          <li><%= t('Chaque téléchargement est journalisé') %></li>
+          <li><%= t('Dossiers : contrats, rapports, accès, demandes, tickets') %></li>
+        </ul>
+      </div>
+    </div>
+    <div class="cta-band" style="margin-top:48px">
+      <div><h2><%= t('Prêt à dématérialiser votre informatique ?') %></h2><p><%= t('Ouverture de compte gratuite et sans engagement.') %></p></div>
+      <a class="btn btn-lg" href="/inscription"><%= t('Ouvrir mon espace client') %></a>
+    </div>
+  </div>
+</section>
+<%- include('../partials/site-footer') %>

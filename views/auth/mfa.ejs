@@ -1,0 +1,13 @@
+<%- include('../partials/auth-start') %>
+<h1><%= t('Vérification en deux étapes') %></h1>
+<p class="sub"><%= t('Saisissez le code à 6 chiffres affiché par votre application d\'authentification.') %></p>
+<% if (error) { %><div class="alert alert-err"><%= error %></div><% } %>
+<form method="post" action="/connexion/2fa">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <input type="hidden" name="suite" value="<%= suite %>">
+  <div class="field"><label for="code" class="sr"><%= t('Code') %></label><input id="code" class="code-input" type="text" name="code" inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" required autofocus autocomplete="one-time-code" placeholder="000000"></div>
+  <button class="btn btn-primary btn-block btn-lg"><%= t('Vérifier') %></button>
+</form>
+<form method="post" action="/deconnexion" class="auth-foot"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-ghost btn-sm" style="padding:0"><%= t('Annuler et revenir à la connexion') %></button></form>
+<p class="hint"><%= t('Téléphone perdu ? Contactez {email} : après vérification de votre identité, nous réinitialisons la double authentification.', { email: COMPANY.email }) %></p>
+<%- include('../partials/auth-end') %>

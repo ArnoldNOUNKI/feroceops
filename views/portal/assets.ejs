@@ -1,0 +1,42 @@
+<%- include('../partials/app-start') %>
+<div class="topbar"><div><h1><%= t('Contrats & parc') %></h1><div class="sub"><%= t('Vos abonnements de services managés et l\'inventaire des équipements suivis.') %></div></div></div>
+<div class="card" id="contrats">
+  <div class="card-head"><h2><%= t('Contrats') %></h2></div>
+  <% if (!contracts.length) { %><div class="empty"><div><%= t('Aucun contrat d\'infogérance.') %></div><a href="/espace/catalogue"><%= t('Découvrir nos offres d\'infogérance') %></a></div><% } else { %>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= t('Contrat') %></th><th><%= t('Engagement de service') %></th><th><%= t('Mensualité HT') %></th><th><%= t('Depuis') %></th><th><%= t('Statut') %></th></tr></thead>
+    <tbody><% contracts.forEach((c) => { %><tr><td><b><%= c.label %></b></td><td class="small"><%= c.sla ? t(c.sla) : '—' %></td><td class="nowrap"><%= money(c.monthly_cents, c.currency) %></td><td class="small muted"><%= date(c.start_date) %></td><td><%- badge('contract', c.status) %></td></tr><% }) %></tbody>
+  </table></div><% } %>
+</div>
+<div class="card" id="parc">
+  <div class="card-head"><h2><%= t('Parc informatique') %></h2><span class="small muted"><%= assets.length %> <%= t('équipement(s)') %></span></div>
+  <% if (!assets.length) { %><div class="empty"><%- include('../partials/icon', { n: 'server' }) %><div><%= t('Aucun équipement enregistré.') %></div></div><% } else { %>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= t('Équipement') %></th><th><%= t('Type') %></th><th><%= t('Adresse / système') %></th><th><%= t('Emplacement') %></th><th><%= t('État') %></th><th></th></tr></thead>
+    <tbody><% assets.forEach((a) => { %>
+      <tr><td><b><%= a.name %></b><% if (!a.managed) { %><div class="small muted"><%= t('Non géré par FeroceOps') %></div><% } %></td><td class="small"><%= t(ASSET_KINDS[a.kind] || a.kind) %></td><td class="small"><span class="mono"><%= a.address || '' %></span><%= a.address && a.os ? ' · ' : '' %><%= a.os %></td><td class="small"><%= a.location || '—' %></td>
+        <td><%- badge('asset', a.status) %><% if (a.open_tickets) { %> <span class="small muted"><%= a.open_tickets %> <%= t('ticket(s)') %></span><% } %></td>
+        <td class="right"><a class="btn btn-sm" href="/espace/tickets/nouveau?equipement=<%= a.id %>"><%= t('Signaler') %></a></td></tr>
+    <% }) %></tbody>
+  </table></div><% } %>
+</div>
+<details class="box" style="margin-top:18px">
+  <summary><%- include('../partials/icon', { n: 'plus' }) %><%= t('Déclarer un équipement') %></summary>
+  <div class="inner">
+    <form method="post" action="/espace/parc">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="row-3 row">
+        <div class="field"><label><%= t('Nom') %></label><input type="text" name="name" required maxlength="120" placeholder="SRV-COMPTA"></div>
+        <div class="field"><label><%= t('Type') %></label><select name="kind"><% Object.entries(ASSET_KINDS).forEach(([k, l]) => { %><option value="<%= k %>"><%= t(l) %></option><% }) %></select></div>
+        <div class="field"><label><%= t('Adresse IP ou URL') %></label><input type="text" name="address" maxlength="200"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label><%= t('Système / version') %></label><input type="text" name="os" maxlength="120" placeholder="Windows Server 2022"></div>
+        <div class="field"><label><%= t('Emplacement') %></label><input type="text" name="location" maxlength="120"></div>
+      </div>
+      <div class="field"><label><%= t('Notes') %></label><textarea name="notes" rows="2" style="min-height:60px" placeholder="<%= t('Pas de mot de passe ici : utilisez le dossier « Accès » du coffre.') %>"></textarea></div>
+      <button class="btn btn-primary"><%= t('Ajouter') %></button>
+    </form>
+  </div>
+</details>
+<%- include('../partials/app-end') %>

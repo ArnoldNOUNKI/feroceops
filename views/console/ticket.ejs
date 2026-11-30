@@ -1,0 +1,27 @@
+<%- include('../partials/app-start') %>
+<div class="topbar">
+  <div><div class="crumbs"><a href="/console/tickets"><%= t('Tickets') %></a> / <span class="mono"><%= tk.ref %></span> · <a href="/console/clients/<%= tk.org_id %>"><%= tk.org %></a></div><h1><%= tk.subject %></h1>
+    <div class="status-line" style="margin-top:8px"><%- badge('ticket', tk.status) %> <%- badge('priority', tk.priority) %></div></div>
+</div>
+<div class="grid g-main">
+  <div><%- include('../partials/thread', { msgs, action: '/console/tickets/' + tk.id + '/messages', docBase: '/console/documents/', staffView: true, thenOptions: true }) %></div>
+  <aside>
+    <div class="card card-pad">
+      <form method="post" action="/console/tickets/<%= tk.id %>">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="field"><label><%= t('Statut') %></label><select name="status"><% Object.entries(STATUS.ticket).forEach(([k, v]) => { %><option value="<%= k %>" <%= tk.status === k ? 'selected' : '' %>><%= t(v[0]) %></option><% }) %></select></div>
+        <div class="field"><label><%= t('Priorité') %></label><select name="priority"><% Object.entries(STATUS.priority).forEach(([k, v]) => { %><option value="<%= k %>" <%= tk.priority === k ? 'selected' : '' %>><%= t(v[0]) %></option><% }) %></select></div>
+        <div class="field"><label><%= t('Catégorie') %></label><select name="category"><% Object.entries(TICKET_CATS).forEach(([k, l]) => { %><option value="<%= k %>" <%= tk.category === k ? 'selected' : '' %>><%= t(l) %></option><% }) %></select></div>
+        <div class="field"><label><%= t('Équipement') %></label><select name="asset_id"><option value="">—</option><% assets.forEach((a) => { %><option value="<%= a.id %>" <%= tk.asset_id === a.id ? 'selected' : '' %>><%= a.name %></option><% }) %></select></div>
+        <div class="field"><label><%= t('Technicien') %></label><select name="assignee_id"><option value=""><%= t('Non assigné') %></option><% staff.forEach((s) => { %><option value="<%= s.id %>" <%= tk.assignee_id === s.id ? 'selected' : '' %>><%= s.name %></option><% }) %></select></div>
+        <button class="btn btn-block"><%= t('Mettre à jour') %></button>
+      </form>
+    </div>
+    <div class="card card-pad"><dl class="kv">
+      <dt><%= t('Demandeur') %></dt><dd><%= tk.author || '—' %><br><span class="small"><a href="mailto:<%= tk.author_email %>"><%= tk.author_email %></a><% if (tk.author_phone) { %><br><%= tk.author_phone %><% } %></span></dd>
+      <% if (tk.asset_name) { %><dt><%= t('Équipement') %></dt><dd><%= tk.asset_name %><br><span class="mono small"><%= tk.asset_address %></span></dd><% } %>
+      <dt><%= t('Ouvert le') %></dt><dd><%= datetime(tk.created_at) %></dd>
+    </dl></div>
+  </aside>
+</div>
+<%- include('../partials/app-end') %>

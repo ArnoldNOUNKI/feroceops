@@ -1,0 +1,17 @@
+<%- include('../partials/auth-start') %>
+<h1><%= invite ? t('Activez votre accès') : t('Nouveau mot de passe') %></h1>
+<% if (!valid) { %>
+  <div class="alert alert-err"><%= t('Ce lien est invalide ou a expiré.') %></div>
+  <a class="btn btn-block" href="/mot-de-passe-oublie"><%= t('Demander un nouveau lien') %></a>
+<% } else { %>
+  <p class="sub"><%= invite ? t('Choisissez votre mot de passe pour accéder à la plateforme.') : t('Choisissez un nouveau mot de passe. Vous serez déconnecté de tous vos appareils.') %></p>
+  <% if (error) { %><div class="alert alert-err"><%= error %></div><% } %>
+  <form method="post" action="/reinitialisation/<%= tok %>">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="field"><label for="password"><%= t('Mot de passe') %></label><input id="password" type="password" name="password" required minlength="12" autofocus autocomplete="new-password"></div>
+    <div class="field"><label for="password2"><%= t('Confirmation') %></label><input id="password2" type="password" name="password2" required minlength="12" autocomplete="new-password"></div>
+    <p class="hint" style="margin:-8px 0 16px"><%= t('12 caractères minimum, avec au moins 3 types parmi : minuscules, majuscules, chiffres, symboles.') %></p>
+    <button class="btn btn-primary btn-block btn-lg"><%= t('Enregistrer') %></button>
+  </form>
+<% } %>
+<%- include('../partials/auth-end') %>

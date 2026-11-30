@@ -1,0 +1,38 @@
+<%- include('../partials/app-start') %>
+<div class="topbar">
+  <div><div class="crumbs"><a href="/espace/demandes"><%= t('Mes demandes') %></a> / <span class="mono"><%= rq.ref %></span></div><h1><%= rq.title %></h1>
+    <div class="status-line" style="margin-top:8px"><%- badge('request', rq.status) %> <%- badge('priority', rq.priority) %></div></div>
+  <% if (['nouvelle', 'en_etude', 'devis_envoye'].includes(rq.status)) { %>
+    <form method="post" action="/espace/demandes/<%= rq.id %>/annuler" data-confirm="<%= t('Annuler cette demande ?') %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-danger btn-sm"><%= t('Annuler la demande') %></button></form>
+  <% } %>
+</div>
+<div class="grid g-main">
+  <div>
+    <div class="card card-pad"><h2 style="font-size:15px"><%= t('Description') %></h2><div><%- nl2br(rq.details) %></div></div>
+    <% quotes.forEach((q) => { %>
+      <div class="card card-pad" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div><div class="ref mono small muted"><%= q.ref %></div><b><%= t('Devis') %> : <%= q.title %></b> <%- badge('quote', q.status) %></div>
+        <div class="actions"><b><%= money(q.total_cents, q.currency) %></b><a class="btn btn-sm <%= q.status === 'envoye' ? 'btn-primary' : '' %>" href="/espace/devis/<%= q.id %>"><%= q.status === 'envoye' ? t('Consulter et valider') : t('Voir') %></a></div>
+      </div>
+    <% }) %>
+    <%- include('../partials/thread', { msgs, action: '/espace/demandes/' + rq.id + '/messages', docBase: '/espace/documents/', staffView: false, closed: rq.status === 'annulee' }) %>
+  </div>
+  <aside>
+    <div class="card card-pad">
+      <dl class="kv">
+        <dt><%= t('Service') %></dt><dd><%= rq.name_fr ? (lang === 'en' ? rq.name_en : rq.name_fr) : t('Sur mesure') %></dd>
+        <dt><%= t('Demandé par') %></dt><dd><%= rq.author || '—' %></dd>
+        <dt><%= t('Créée le') %></dt><dd><%= date(rq.created_at) %></dd>
+        <dt><%= t('Expert') %></dt><dd><%= rq.assignee || t('En cours d\'attribution') %></dd>
+      </dl>
+    </div>
+    <div class="card card-pad">
+      <h3><%= t('Avancement') %></h3>
+      <% const steps = ['nouvelle', 'en_etude', 'devis_envoye', 'en_cours', 'terminee']; const idx = steps.indexOf(rq.status); %>
+      <ul class="timeline">
+        <% steps.forEach((s, i) => { %><li class="<%= rq.status === 'annulee' ? '' : i < idx ? 'done' : i === idx ? 'cur done' : '' %>"><%- include('../partials/icon', { n: i <= idx && rq.status !== 'annulee' ? 'checkc' : 'circle' }) %><%= t(STATUS.request[s][0]) %></li><% }) %>
+      </ul>
+    </div>
+  </aside>
+</div>
+<%- include('../partials/app-end') %>

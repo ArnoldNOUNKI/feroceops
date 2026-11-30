@@ -1,0 +1,14 @@
+<%- include('../partials/auth-start') %>
+<h1><%= t('Connexion') %></h1>
+<p class="sub"><%= t('Accédez à votre espace client ou à la console équipe.') %></p>
+<% if (error) { %><div class="alert alert-err"><%= error %></div><% } %>
+<form method="post" action="/connexion" autocomplete="on">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <input type="hidden" name="suite" value="<%= suite %>">
+  <div class="field"><label for="email"><%= t('Adresse e-mail') %></label><input id="email" type="email" name="email" value="<%= email %>" required autofocus autocomplete="username"></div>
+  <div class="field"><label for="password"><%= t('Mot de passe') %></label><input id="password" type="password" name="password" required autocomplete="current-password"></div>
+  <p class="small" style="margin:-6px 0 18px"><a href="/mot-de-passe-oublie"><%= t('Mot de passe oublié ?') %></a></p>
+  <button class="btn btn-primary btn-block btn-lg"><%= t('Se connecter') %></button>
+</form>
+<p class="auth-foot"><%= t('Pas encore client ?') %> <a href="/inscription"><%= t('Ouvrir un compte') %></a></p>
+<%- include('../partials/auth-end') %>

@@ -1,0 +1,58 @@
+<%- include('../partials/app-start') %>
+<% const editing = kind === 'devis' && q.id; const action = kind === 'facture' ? '/console/factures' : editing ? '/console/devis/' + q.id : '/console/devis'; const curSym = q.currency === 'EUR' ? '€' : 'FCFA'; %>
+<div class="topbar"><div><div class="crumbs"><a href="<%= kind === 'facture' ? '/console/factures' : '/console/devis' %>"><%= kind === 'facture' ? t('Factures') : t('Devis') %></a></div><h1><%= title %></h1></div></div>
+<form method="post" action="<%= action %>">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <% if (q.request_id) { %><input type="hidden" name="request_id" value="<%= q.request_id %>"><% } %>
+  <div class="card card-pad">
+    <div class="row">
+      <div class="field"><label><%= t('Client') %></label>
+        <% if (editing) { %><input type="hidden" name="org_id" value="<%= q.org_id %>"><input type="text" value="<%= q.org %>" disabled>
+        <% } else { %><select name="org_id" required><option value=""><%= t('Choisir…') %></option><% orgs.forEach((o) => { %><option value="<%= o.id %>" data-currency="<%= o.currency %>" <%= q.org_id === o.id ? 'selected' : '' %>><%= o.name %> (<%= o.currency %>)</option><% }) %></select>
+          <% if (kind === 'facture') { %><div class="hint"><%= t('Astuce : ouvrez « Nouvelle facture » depuis la fiche client pour reprendre ses contrats actifs.') %></div><% } %><% } %>
+      </div>
+      <div class="field"><label><%= t('Objet') %></label><input type="text" name="title" value="<%= q.title %>" required maxlength="200"></div>
+    </div>
+    <div class="row row-3">
+      <div class="field"><label><%= t('Taux de taxe (%)') %></label><input type="text" name="tax_rate" value="<%= q.tax_rate %>" inputmode="decimal"><div class="hint"><%= t('TVA France 20 % · Cameroun 19,25 % · Sénégal / Côte d\'Ivoire 18 %') %></div></div>
+      <div class="field"><label><%= kind === 'facture' ? t('Échéance') : t('Valable jusqu\'au') %></label><input type="date" name="valid_until" value="<%= kind === 'facture' ? q.valid_until : (q.valid_until || '') %>"></div>
+      <div class="field"><label><%= t('Ajouter depuis le catalogue') %></label><select id="svc-pick"><option value=""><%= t('Choisir un service…') %></option><% services.forEach((s) => { %><option value="<%= s.id %>" data-label="<%= s.name_fr %>" data-unit="<%= q.currency === 'EUR' ? (s.price_cents / 100) : Math.round(s.price_cents / 100 * 655.957 / 100) * 100 %>"><%= s.name_fr %></option><% }) %></select></div>
+    </div>
+  </div>
+  <div class="card">
+    <table class="items-editor table" id="lines" data-currency="<%= q.currency %>">
+      <thead><tr><th style="width:55%"><%= t('Désignation') %></th><th style="width:90px"><%= t('Qté') %></th><th style="width:150px"><%= t('Prix unitaire HT') %> (<span data-cur-label><%= curSym %></span>)</th><th class="right" style="width:140px"><%= t('Total HT') %></th><th style="width:40px"></th></tr></thead>
+      <tbody>
+        <% items.forEach((l) => { %>
+        <tr>
+          <td><input type="text" name="item_label" value="<%= l.label %>" maxlength="300"></td>
+          <td class="num"><input type="text" name="item_qty" value="<%= l.qty %>" inputmode="decimal"></td>
+          <td class="num"><input type="text" name="item_unit" value="<%= l.unit_cents ? l.unit_cents / 100 : '' %>" inputmode="decimal"></td>
+          <td class="right nowrap" data-line-total></td>
+          <td><button class="btn btn-sm btn-ghost" data-del-line title="<%= t('Supprimer la ligne') %>"><%- include('../partials/icon', { n: 'x' }) %></button></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:14px 20px;gap:20px;flex-wrap:wrap">
+      <button class="btn btn-sm" data-add-line><%- include('../partials/icon', { n: 'plus' }) %><%= t('Ajouter une ligne') %></button>
+      <div class="totals" style="margin:0">
+        <div><span><%= t('Total HT') %></span><span data-subtotal></span></div>
+        <div><span><%= t('Taxes') %></span><span data-tax></span></div>
+        <div class="grand"><span><%= t('Total TTC') %></span><span data-total></span></div>
+      </div>
+    </div>
+  </div>
+  <% if (kind === 'devis') { %>
+  <div class="card card-pad"><div class="field" style="margin:0"><label><%= t('Conditions et remarques (visibles par le client)') %></label><textarea name="notes" rows="4" placeholder="<%= t('Planning, prérequis, modalités de paiement (ex. 50 % à la commande)…') %>"><%= q.notes %></textarea></div></div>
+  <% } %>
+  <div class="actions" style="margin-top:18px">
+    <% if (kind === 'facture') { %>
+      <button class="btn btn-primary btn-lg"><%- include('../partials/icon', { n: 'send' }) %><%= t('Émettre et envoyer la facture') %></button>
+    <% } else { %>
+      <button class="btn btn-lg" name="draft" value="1"><%= t('Enregistrer le brouillon') %></button>
+      <button class="btn btn-primary btn-lg" name="send" value="1"><%- include('../partials/icon', { n: 'send' }) %><%= t('Envoyer au client') %></button>
+    <% } %>
+  </div>
+</form>
+<%- include('../partials/app-end') %>

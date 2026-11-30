@@ -1,0 +1,34 @@
+<%- include('../partials/site-header') %>
+<div class="page-head"><div class="wrap">
+  <h1><%= t('Notre engagement sécurité') %></h1>
+  <p><%= t('Nous gérons les accès et les données de nos clients. La plateforme applique à elle-même les règles que nous recommandons.') %></p>
+</div></div>
+<section class="section">
+  <div class="wrap prose">
+    <h2 style="margin-top:0"><%= t('Comptes et accès') %></h2>
+    <ul>
+      <li><%= t('Mots de passe de 12 caractères minimum, hachés avec scrypt et un sel unique ; jamais stockés en clair.') %></li>
+      <li><%= t('Double authentification par application (Google Authenticator, Microsoft Authenticator, Aegis…) ; obligatoire pour l\'équipe FeroceOps.') %></li>
+      <li><%= t('Verrouillage temporaire après cinq échecs de connexion et limitation du nombre de tentatives.') %></li>
+      <li><%= t('Sessions expirant après deux heures d\'inactivité ; liste des appareils connectés et déconnexion à distance.') %></li>
+      <li><%= t('Droits séparés : responsable du compte, collaborateur, technicien, administrateur.') %></li>
+    </ul>
+    <h2><%= t('Données et documents') %></h2>
+    <ul>
+      <li><%= t('Chiffrement individuel de chaque fichier en AES-256-GCM, avec une clé conservée en dehors de la base de données.') %></li>
+      <li><%= t('Contrôle d\'intégrité : une empreinte SHA-256 est calculée au dépôt.') %></li>
+      <li><%= t('Fichiers toujours servis en téléchargement, jamais exécutés dans le navigateur.') %></li>
+      <li><%= t('Notes internes de l\'équipe séparées des échanges visibles par le client.') %></li>
+    </ul>
+    <h2><%= t('Application') %></h2>
+    <ul>
+      <li><%= t('HTTPS obligatoire avec HSTS ; politique de sécurité du contenu stricte, sans script tiers.') %></li>
+      <li><%= t('Protection contre la falsification de requêtes (CSRF) sur chaque formulaire.') %></li>
+      <li><%= t('Paiements traités par Stripe et CinetPay : aucune donnée de carte ne transite par nos serveurs.') %></li>
+      <li><%= t('Journal d\'audit des actions sensibles : connexions, validations de devis, téléchargements, changements de droits.') %></li>
+    </ul>
+    <h2><%= t('Signaler une vulnérabilité') %></h2>
+    <p><%= t('Écrivez-nous à {email} avec le détail du problème. Nous accusons réception sous 48 heures et ne poursuivons pas les signalements faits de bonne foi.', { email: COMPANY.email }) %></p>
+  </div>
+</section>
+<%- include('../partials/site-footer') %>

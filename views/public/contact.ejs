@@ -1,0 +1,55 @@
+<%- include('../partials/site-header') %>
+<div class="page-head"><div class="wrap">
+  <h1><%= t('Demander un devis') %></h1>
+  <p><%= t('Décrivez votre besoin. Un expert vous répond sous un jour ouvré avec une première estimation.') %></p>
+</div></div>
+<section class="section" style="padding-top:34px">
+  <div class="wrap grid g-main">
+    <div class="card card-pad">
+      <% if (sent) { %>
+        <div class="alert alert-ok" style="margin:0"><%= t('Merci, votre demande a bien été envoyée. Vous allez recevoir une confirmation par e-mail.') %></div>
+      <% } else { %>
+        <% if (error) { %><div class="alert alert-err"><%= error %></div><% } %>
+        <form method="post" action="/contact">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <div class="sr" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+          <div class="row">
+            <div class="field"><label for="name"><%= t('Nom et prénom') %></label><input id="name" type="text" name="name" value="<%= v.name || '' %>" required maxlength="120" autocomplete="name"></div>
+            <div class="field"><label for="company"><%= t('Organisation') %></label><input id="company" type="text" name="company" value="<%= v.company || '' %>" maxlength="120" autocomplete="organization"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="email"><%= t('E-mail professionnel') %></label><input id="email" type="email" name="email" value="<%= v.email || '' %>" required autocomplete="email"></div>
+            <div class="field"><label for="phone"><%= t('Téléphone / WhatsApp') %></label><input id="phone" type="tel" name="phone" value="<%= v.phone || '' %>" autocomplete="tel"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="country"><%= t('Pays') %></label>
+              <select id="country" name="country"><option value=""><%= t('Choisir…') %></option><% COUNTRIES.forEach(([c, n]) => { %><option value="<%= c %>" <%= v.country === c ? 'selected' : '' %>><%= n %></option><% }) %></select>
+            </div>
+            <div class="field"><label for="budget"><%= t('Budget envisagé') %></label>
+              <select id="budget" name="budget"><option value=""><%= t('Je ne sais pas encore') %></option><% ['< 1 000 €', '1 000 – 5 000 €', '5 000 – 20 000 €', '> 20 000 €', t('Abonnement mensuel')].forEach((b) => { %><option <%= v.budget === b ? 'selected' : '' %>><%= b %></option><% }) %></select>
+            </div>
+          </div>
+          <div class="field"><label for="service"><%= t('Service concerné') %></label>
+            <input id="service" type="text" name="service" list="svc-list" value="<%= v.service || '' %>" placeholder="<%= t('Ex. : audit de sécurité, migration cloud…') %>">
+            <datalist id="svc-list"><% services.forEach((s) => { %><option value="<%= svcName(s) %>"><% }) %></datalist>
+          </div>
+          <div class="field"><label for="message"><%= t('Votre besoin') %></label><textarea id="message" name="message" rows="7" required minlength="10" maxlength="5000" placeholder="<%= t('Contexte, nombre de postes ou de serveurs, échéance, contraintes…') %>"><%= v.message || '' %></textarea></div>
+          <p class="hint" style="margin:-6px 0 16px"><%= t('Ne transmettez jamais de mot de passe par ce formulaire : utilisez le coffre de documents de votre espace client.') %></p>
+          <button class="btn btn-primary btn-lg"><%= t('Envoyer ma demande') %></button>
+        </form>
+      <% } %>
+    </div>
+    <aside>
+      <div class="card card-pad">
+        <h3><%= t('Déjà client ?') %></h3>
+        <p class="muted small"><%= t('Passez par votre espace : votre demande est directement rattachée à votre compte et suivie en temps réel.') %></p>
+        <a class="btn btn-block" href="/connexion"><%= t('Se connecter') %></a>
+      </div>
+      <div class="card card-pad">
+        <h3><%= t('Coordonnées') %></h3>
+        <p class="small" style="margin:0"><%= COMPANY.legal %><br><%= COMPANY.address %><br><a href="mailto:<%= COMPANY.email %>"><%= COMPANY.email %></a><% if (COMPANY.phone) { %><br><%= COMPANY.phone %><% } %></p>
+      </div>
+    </aside>
+  </div>
+</section>
+<%- include('../partials/site-footer') %>

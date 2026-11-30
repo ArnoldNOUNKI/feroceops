@@ -1,0 +1,26 @@
+<%- include('../partials/app-start') %>
+<div class="topbar"><div><h1><%= t('Prospects') %></h1><div class="sub"><%= t('Demandes de devis reçues via le site public.') %></div></div></div>
+<% if (!rows.length) { %><div class="card empty"><%= t('Aucune demande reçue pour le moment.') %></div><% } %>
+<% rows.forEach((l) => { %>
+  <div class="card">
+    <div class="card-head">
+      <div><b><%= l.name %></b><% if (l.company) { %> · <%= l.company %><% } %> <span class="small muted"><%= (COUNTRIES.find((c) => c[0] === l.country) || [0, l.country])[1] %></span><div class="small"><a href="mailto:<%= l.email %>"><%= l.email %></a><% if (l.phone) { %> · <%= l.phone %><% } %></div></div>
+      <div class="actions"><%- badge('lead', l.status) %><span class="small muted"><%= datetime(l.created_at) %></span></div>
+    </div>
+    <div class="card-pad">
+      <% if (l.service || l.budget) { %><p class="small"><b><%= t('Service') %> :</b> <%= l.service || '—' %> · <b><%= t('Budget') %> :</b> <%= l.budget || '—' %></p><% } %>
+      <div style="margin-bottom:14px"><%- nl2br(l.message) %></div>
+      <div class="actions">
+        <form class="inline-form" method="post" action="/console/prospects/<%= l.id %>"><input type="hidden" name="_csrf" value="<%= csrf %>">
+          <select name="status" data-autosubmit style="height:30px;width:auto;font-size:13px"><% Object.entries(STATUS.lead).forEach(([k, v]) => { %><option value="<%= k %>" <%= l.status === k ? 'selected' : '' %>><%= t(v[0]) %></option><% }) %></select></form>
+        <% if (l.status !== 'converti') { %>
+        <form class="inline-form" method="post" action="/console/clients" data-confirm="<%= t('Créer le client et lui envoyer une invitation ?') %>"><input type="hidden" name="_csrf" value="<%= csrf %>">
+          <input type="hidden" name="name" value="<%= l.company || l.name %>"><input type="hidden" name="country" value="<%= l.country || 'CM' %>"><input type="hidden" name="phone" value="<%= l.phone %>">
+          <input type="hidden" name="contact" value="<%= l.name %>"><input type="hidden" name="email" value="<%= l.email %>"><input type="hidden" name="lead_id" value="<%= l.id %>">
+          <button class="btn btn-primary btn-sm"><%= t('Convertir en client') %></button></form>
+        <% } %>
+      </div>
+    </div>
+  </div>
+<% }) %>
+<%- include('../partials/app-end') %>

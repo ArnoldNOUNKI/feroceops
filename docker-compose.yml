@@ -1,0 +1,34 @@
+services:
+  feroceops:
+    build: .
+    restart: unless-stopped
+    environment:
+      - PUBLIC_URL=${PUBLIC_URL}
+      - DOCS_KEY=${DOCS_KEY}
+      - ADMIN_EMAIL=${ADMIN_EMAIL}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
+      - ADMIN_NAME=${ADMIN_NAME:-Administrateur}
+      - COMPANY_NAME=${COMPANY_NAME:-FeroceOps}
+      - COMPANY_LEGAL=${COMPANY_LEGAL:-FeroceOps SARL}
+      - COMPANY_ADDRESS=${COMPANY_ADDRESS:-Douala, Cameroun}
+      - COMPANY_EMAIL=${COMPANY_EMAIL}
+      - COMPANY_PHONE=${COMPANY_PHONE:-}
+      - COMPANY_RCCM=${COMPANY_RCCM:-}
+      - COMPANY_NIU=${COMPANY_NIU:-}
+      - COMPANY_BANK=${COMPANY_BANK:-}
+      - TEAM_EMAIL=${TEAM_EMAIL:-}
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASS=${SMTP_PASS:-}
+      - MAIL_FROM=${MAIL_FROM:-}
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:-}
+      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET:-}
+      - CINETPAY_API_KEY=${CINETPAY_API_KEY:-}
+      - CINETPAY_SITE_ID=${CINETPAY_SITE_ID:-}
+    volumes:
+      - feroceops-data:/data
+    expose:
+      - "3000"
+volumes:
+  feroceops-data:

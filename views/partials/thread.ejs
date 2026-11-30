@@ -1,0 +1,38 @@
+<%# Fil de discussion : msgs, action (URL d'envoi), docBase (URL de téléchargement), staffView, closed %>
+<div class="card">
+  <div class="card-head"><h2><%= t('Échanges') %></h2><span class="muted small"><%= msgs.length %> <%= t('message(s)') %></span></div>
+  <div class="thread">
+    <% if (!msgs.length) { %><div class="empty"><%= t('Aucun message pour l\'instant.') %></div><% } %>
+    <% msgs.forEach((m) => { %>
+      <div class="msg <%= m.fromStaff ? 'staff' : '' %> <%= m.internal ? 'internal' : '' %>">
+        <div class="avatar"><%= (m.author || '?').split(' ').map((x) => x[0]).slice(0, 2).join('').toUpperCase() %></div>
+        <div style="min-width:0;flex:1">
+          <div><span class="who"><%= m.author || t('Utilisateur supprimé') %></span><% if (m.fromStaff && !staffView) { %> <span class="badge b-gray"><%= COMPANY.name %></span><% } %><% if (m.internal) { %><span class="tag"><%= t('Note interne') %></span><% } %><span class="when"><%= datetime(m.created_at) %></span></div>
+          <div class="body"><%- nl2br(m.body) %></div>
+          <% m.docs.forEach((d) => { %><a class="att" href="<%= docBase %><%= d.id %>"><%- include('icon', { n: 'clip' }) %><%= d.name %> <span class="faint"><%= fileSize(d.size) %></span></a><% }) %>
+        </div>
+      </div>
+    <% }) %>
+    <span id="fin"></span>
+  </div>
+  <% if (!(typeof closed !== 'undefined' && closed)) { %>
+  <form class="reply" method="post" action="<%= action %>" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label for="body" class="sr"><%= t('Votre message') %></label>
+    <textarea id="body" name="body" placeholder="<%= t('Écrire un message…') %>" maxlength="10000"></textarea>
+    <div class="actions">
+      <div class="actions">
+        <label class="btn btn-sm" style="margin:0"><%- include('icon', { n: 'clip' }) %><%= t('Joindre') %><input type="file" name="files" multiple hidden data-names="att-names"></label>
+        <span id="att-names" class="small muted"></span>
+        <% if (staffView) { %>
+          <label class="check" style="margin:0"><input type="checkbox" name="internal" value="1"> <%= t('Note interne (invisible du client)') %></label>
+          <% if (typeof thenOptions !== 'undefined' && thenOptions) { %>
+            <select name="then" style="height:30px;width:auto;font-size:13px"><option value=""><%= t('Garder le statut') %></option><option value="en_attente"><%= t('Puis : en attente du client') %></option><option value="resolu"><%= t('Puis : résolu') %></option></select>
+          <% } %>
+        <% } %>
+      </div>
+      <button class="btn btn-primary btn-sm"><%- include('icon', { n: 'send' }) %><%= t('Envoyer') %></button>
+    </div>
+  </form>
+  <% } %>
+</div>

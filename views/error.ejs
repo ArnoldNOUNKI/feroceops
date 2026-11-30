@@ -1,0 +1,14 @@
+<%- include('partials/head', { area: 'public', title: String(code) }) %>
+<body>
+<div class="err-page">
+  <div>
+    <div class="code"><%= code %></div>
+    <h1 style="font-size:22px"><%= message %></h1>
+    <p class="actions" style="justify-content:center;margin-top:18px">
+      <a class="btn" href="/" data-back><%= t('Retour') %></a>
+      <a class="btn btn-primary" href="<%= user ? (isStaff ? '/console' : '/espace') : '/' %>"><%= user ? (isStaff ? t('Console') : t('Mon espace')) : t('Accueil') %></a>
+    </p>
+  </div>
+</div>
+</body>
+</html>

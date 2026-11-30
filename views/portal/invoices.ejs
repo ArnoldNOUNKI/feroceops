@@ -1,0 +1,12 @@
+<%- include('../partials/app-start') %>
+<div class="topbar"><div><h1><%= t('Factures') %></h1><div class="sub"><%= t('Réglez en ligne par carte, Mobile Money ou virement.') %></div></div></div>
+<div class="card">
+  <% if (!rows.length) { %><div class="empty"><%- include('../partials/icon', { n: 'invoice' }) %><div><%= t('Aucune facture pour le moment.') %></div></div><% } else { %>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= t('Référence') %></th><th><%= t('Objet') %></th><th><%= t('Montant TTC') %></th><th><%= t('Échéance') %></th><th><%= t('Statut') %></th><th></th></tr></thead>
+    <tbody><% rows.forEach((i) => { const late = i.status === 'a_payer' && i.due_date && new Date(i.due_date) < new Date(new Date().toDateString()); %>
+      <tr class="link" data-href="/espace/factures/<%= i.id %>"><td class="ref"><%= i.ref %></td><td><a href="/espace/factures/<%= i.id %>"><%= i.title %></a></td><td class="nowrap"><b><%= money(i.total_cents, i.currency) %></b></td><td class="small nowrap" style="<%= late ? 'color:var(--red)' : '' %>"><%= date(i.due_date) %><%= late ? ' · ' + t('en retard') : '' %></td><td><%- badge('invoice', i.status) %></td><td class="right"><% if (i.status === 'a_payer') { %><a class="btn btn-primary btn-sm" href="/espace/factures/<%= i.id %>"><%= t('Payer') %></a><% } %></td></tr>
+    <% }) %></tbody>
+  </table></div><% } %>
+</div>
+<%- include('../partials/app-end') %>

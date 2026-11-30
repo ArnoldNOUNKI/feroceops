@@ -1,0 +1,102 @@
+<%- include('../partials/site-header', { description: t('FeroceOps, entreprise de services numériques : infogérance, cybersécurité, administration systèmes et réseaux, conseil IT et développement, commandés et suivis en ligne.') }) %>
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow" style="color:#ff8a57"><%= t('Entreprise de services numériques') %></span>
+      <h1><%- t('Votre informatique, <em>gérée à distance</em> et sécurisée.') %></h1>
+      <p class="lead"><%= t('Infogérance, cybersécurité, systèmes et réseaux, conseil et développement. Commandez un service, ouvrez un ticket, validez vos devis et réglez vos factures depuis un seul espace client.') %></p>
+      <div class="actions">
+        <a class="btn btn-primary btn-lg" href="/inscription"><%= t('Ouvrir mon espace client') %> <%- include('../partials/icon', { n: 'arrow' }) %></a>
+        <a class="btn btn-lg" href="/services"><%= t('Voir le catalogue') %></a>
+      </div>
+      <div class="hero-points">
+        <span><%- include('../partials/icon', { n: 'lock' }) %><%= t('Documents chiffrés') %></span>
+        <span><%- include('../partials/icon', { n: 'clock' }) %><%= t('Engagements de délai') %></span>
+        <span><%- include('../partials/icon', { n: 'globe' }) %><%= t('France et Afrique francophone') %></span>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="console-card">
+        <div class="bar"><span><%= t('Votre tableau de bord') %></span><span><span class="dot dot-g"></span> <%= t('Supervision active') %></span></div>
+        <div class="ln"><span class="dot dot-g"></span><span class="t">SRV-ERP-01 · <%= t('sauvegarde vérifiée') %></span><span class="s s-g">OK</span></div>
+        <div class="ln"><span class="dot dot-a"></span><span class="t">FW-SIEGE · <%= t('correctif disponible') %></span><span class="s s-a"><%= t('Planifié') %></span></div>
+        <div class="ln"><span class="dot dot-g"></span><span class="t">TCK-0142 · <%= t('accès VPN rétabli') %></span><span class="s s-g"><%= t('Résolu') %></span></div>
+        <div class="ln"><span class="dot dot-a"></span><span class="t">DEV-0058 · <%= t('audit de sécurité') %></span><span class="s s-b"><%= t('À valider') %></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow"><%= t('Nos expertises') %></span>
+      <h2><%= t('Un seul prestataire pour toute votre informatique') %></h2>
+      <p class="muted"><%= t('De la supervision quotidienne de vos serveurs à la réponse à un incident de sécurité, nos ingénieurs interviennent à distance et documentent chaque action dans votre espace.') %></p>
+    </div>
+    <div class="cats">
+      <% categories.forEach((c) => { %>
+        <a class="cat" href="/services?categorie=<%= c.key %>">
+          <div class="ic"><%- include('../partials/icon', { n: c.icon }) %></div>
+          <h3><%= lang === 'en' ? c.en : c.fr %></h3>
+          <p><%= lang === 'en' ? c.en_desc : c.fr_desc %></p>
+        </a>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow"><%= t('100 % en ligne') %></span>
+      <h2><%= t('De la demande à la facture, sans papier') %></h2>
+    </div>
+    <div class="steps">
+      <div class="step"><h3><%= t('Vous commandez') %></h3><p><%= t('Choisissez un service au catalogue ou décrivez votre besoin. Joignez vos documents : ils sont chiffrés dès leur dépôt.') %></p></div>
+      <div class="step"><h3><%= t('Nous chiffrons') %></h3><p><%= t('Un expert étudie la demande, échange avec vous dans le fil de discussion et vous envoie un devis détaillé.') %></p></div>
+      <div class="step"><h3><%= t('Vous validez') %></h3><p><%= t('Acceptez le devis en ligne. La facture est générée et payable par carte, Mobile Money ou virement.') %></p></div>
+      <div class="step"><h3><%= t('Nous intervenons') %></h3><p><%= t('Suivez l\'avancement, les tickets et l\'état de votre parc en temps réel. Rapports et livrables restent dans votre coffre.') %></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head" style="display:flex;justify-content:space-between;align-items:flex-end;max-width:none;gap:20px;flex-wrap:wrap">
+      <div><span class="eyebrow"><%= t('Offres les plus demandées') %></span><h2 style="margin:0"><%= t('Des prix clairs, affichés dans votre devise') %></h2></div>
+      <div class="cur-switch"><% ['EUR', 'XAF', 'XOF'].forEach((c) => { %><a class="<%= cur === c ? 'on' : '' %>" href="/?devise=<%= c %>"><%= c === 'EUR' ? 'EUR' : 'FCFA ' + c %></a><% }) %></div>
+    </div>
+    <div class="grid g-3">
+      <% featured.forEach((s) => { %><%- include('../partials/offer', { s, cur }) %><% }) %>
+    </div>
+    <p style="margin-top:22px"><a href="/services"><%= t('Voir les {n} services du catalogue', { n: total }) %> →</a></p>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="wrap">
+    <div class="section-head"><span class="eyebrow"><%= t('Sécurité') %></span><h2><%= t('Conçu pour des données sensibles') %></h2></div>
+    <div class="trust">
+      <div class="it"><div class="ic"><%- include('../partials/icon', { n: 'lock' }) %></div><div><h3><%= t('Chiffrement de bout en bout') %></h3><p><%= t('Chaque document déposé est chiffré en AES-256 avant d\'être stocké. Les échanges passent exclusivement en HTTPS.') %></p></div></div>
+      <div class="it"><div class="ic"><%- include('../partials/icon', { n: 'key' }) %></div><div><h3><%= t('Double authentification') %></h3><p><%= t('Activez un code à usage unique sur votre téléphone. Elle est obligatoire pour tous nos techniciens.') %></p></div></div>
+      <div class="it"><div class="ic"><%- include('../partials/icon', { n: 'activity' }) %></div><div><h3><%= t('Traçabilité complète') %></h3><p><%= t('Connexions, téléchargements, validations de devis : chaque action sensible est journalisée et consultable.') %></p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head"><span class="eyebrow"><%= t('Zones d\'intervention') %></span><h2><%= t('À distance partout, sur site à Douala et en France') %></h2></div>
+    <div class="zones">
+      <% ['France', 'Belgique', 'Suisse', 'Luxembourg', 'Cameroun', 'Gabon', 'Congo', 'Tchad', 'Sénégal', "Côte d'Ivoire", 'Bénin', 'Togo', 'Burkina Faso', 'Mali', 'Niger', 'Guinée', 'RD Congo', 'Madagascar'].forEach((z) => { %><span><%= z %></span><% }) %>
+    </div>
+    <div class="cta-band" style="margin-top:48px">
+      <div><h2><%= t('Un projet, une urgence, une question ?') %></h2><p><%= t('Décrivez votre besoin : un expert vous répond sous un jour ouvré.') %></p></div>
+      <a class="btn btn-lg" href="/contact"><%= t('Demander un devis gratuit') %></a>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/site-footer') %>

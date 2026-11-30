@@ -1,0 +1,40 @@
+<%- include('../partials/site-header') %>
+<div class="page-head"><div class="wrap"><h1><%= title %></h1></div></div>
+<section class="section" style="padding-top:34px">
+  <div class="wrap prose">
+    <div class="alert alert-warn no-print"><%= t('Modèle à faire relire par un juriste avant mise en ligne, en fonction de votre forme sociale et des pays où vous facturez.') %></div>
+    <% if (page === 'mentions') { %>
+      <h2 style="margin-top:0"><%= t('Éditeur') %></h2>
+      <p><%= COMPANY.legal %><br><%= COMPANY.address %><% if (COMPANY.rccm) { %><br>RCCM : <%= COMPANY.rccm %><% } %><% if (COMPANY.niu) { %><br>NIU : <%= COMPANY.niu %><% } %><br><%= t('Contact') %> : <%= COMPANY.email %></p>
+      <h2><%= t('Hébergement') %></h2>
+      <p><%= t('La plateforme est hébergée sur des serveurs dédiés administrés par FeroceOps. Les coordonnées de l\'hébergeur sont communiquées sur simple demande.') %></p>
+      <h2><%= t('Propriété intellectuelle') %></h2>
+      <p><%= t('Les contenus, marques et logiciels de la plateforme sont la propriété de leur éditeur. Toute reproduction sans autorisation est interdite.') %></p>
+    <% } else if (page === 'confidentialite') { %>
+      <h2 style="margin-top:0"><%= t('Données collectées') %></h2>
+      <p><%= t('Identité et coordonnées des utilisateurs, informations sur l\'organisation, contenus des demandes et tickets, documents déposés, journaux de connexion et de sécurité, historique de facturation.') %></p>
+      <h2><%= t('Finalités') %></h2>
+      <p><%= t('Exécution des prestations commandées, assistance, facturation, sécurité de la plateforme et respect de nos obligations légales. Aucune donnée n\'est revendue ni utilisée à des fins publicitaires.') %></p>
+      <h2><%= t('Conservation') %></h2>
+      <p><%= t('Les données sont conservées pendant la durée de la relation contractuelle puis archivées selon les durées légales applicables (notamment 10 ans pour les pièces comptables). Les journaux de sécurité sont conservés 12 mois.') %></p>
+      <h2><%= t('Vos droits') %></h2>
+      <p><%= t('Vous pouvez demander l\'accès, la rectification, l\'effacement ou la portabilité de vos données en écrivant à {email}. Selon votre pays, vous pouvez saisir l\'autorité de protection compétente (CNIL en France, ANTIC au Cameroun, CDP au Sénégal, ARTCI en Côte d\'Ivoire…).', { email: COMPANY.email }) %></p>
+      <h2><%= t('Cookies') %></h2>
+      <p><%= t('Seuls des cookies strictement nécessaires sont utilisés : session sécurisée, protection des formulaires, langue et devise d\'affichage. Aucun cookie de mesure d\'audience ni publicitaire.') %></p>
+    <% } else { %>
+      <h2 style="margin-top:0"><%= t('Objet') %></h2>
+      <p><%= t('Les présentes conditions encadrent l\'utilisation de l\'espace client et la commande de prestations auprès de {name}.', { name: COMPANY.legal }) %></p>
+      <h2><%= t('Commandes et devis') %></h2>
+      <p><%= t('Toute prestation fait l\'objet d\'un devis. Son acceptation en ligne par le responsable du compte, via la mention « Bon pour accord », vaut commande ferme. La date, l\'heure et l\'adresse IP de l\'acceptation sont conservées.') %></p>
+      <h2><%= t('Prix et paiement') %></h2>
+      <p><%= t('Les prix du catalogue sont indicatifs et exprimés hors taxes. Les factures sont payables à 15 jours sauf mention contraire, par carte bancaire, Mobile Money ou virement. Les contrats d\'infogérance sont facturés mensuellement à terme à échoir.') %></p>
+      <h2><%= t('Engagements de service') %></h2>
+      <p><%= t('Les délais de prise en charge indiqués s\'appliquent aux clients disposant d\'un contrat actif couvrant le périmètre concerné, en heures ouvrées sauf mention contraire.') %></p>
+      <h2><%= t('Responsabilités du client') %></h2>
+      <p><%= t('Le client garantit la confidentialité de ses identifiants, l\'exactitude des informations transmises et dispose des droits nécessaires sur les systèmes qu\'il confie. Il active la double authentification pour les comptes ayant accès à des informations sensibles.') %></p>
+      <h2><%= t('Confidentialité') %></h2>
+      <p><%= t('Chaque partie s\'engage à garder confidentielles les informations techniques et commerciales de l\'autre partie pendant la durée du contrat et cinq ans après son terme.') %></p>
+    <% } %>
+  </div>
+</section>
+<%- include('../partials/site-footer') %>

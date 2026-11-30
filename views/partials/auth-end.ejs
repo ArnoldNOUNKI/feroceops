@@ -1,0 +1,6 @@
+      <form method="post" action="/langue" style="margin-top:28px"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="back" value="<%= path %>"><button class="lang-btn" style="padding:0" name="lang" value="<%= lang === 'en' ? 'fr' : 'en' %>"><%- include('icon', { n: 'globe' }) %> <%= lang === 'en' ? 'Français' : 'English' %></button></form>
+    </div>
+  </div>
+</div>
+</body>
+</html>

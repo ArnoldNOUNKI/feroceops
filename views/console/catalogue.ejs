@@ -1,0 +1,11 @@
+<%- include('../partials/app-start') %>
+<div class="topbar"><div><h1><%= t('Catalogue') %></h1><div class="sub"><%= t('Prix saisis en euros HT ; convertis automatiquement en FCFA pour les clients XAF / XOF.') %></div></div><a class="btn btn-primary" href="/console/catalogue/nouveau"><%- include('../partials/icon', { n: 'plus' }) %><%= t('Nouveau service') %></a></div>
+<% CATEGORIES.forEach((c) => { const list = rows.filter((s) => s.category === c.key); if (!list.length) return; %>
+<div class="card">
+  <div class="card-head"><h2><%- include('../partials/icon', { n: c.icon }) %> <%= c.fr %></h2><span class="small muted"><%= list.length %></span></div>
+  <div class="table-wrap"><table class="table"><tbody>
+    <% list.forEach((s) => { %><tr class="link" data-href="/console/catalogue/<%= s.id %>" style="<%= s.active ? '' : 'opacity:.5' %>"><td><a href="/console/catalogue/<%= s.id %>"><b><%= s.name_fr %></b></a><div class="small muted"><%= s.summary_fr %></div></td><td class="nowrap"><%= s.unit === 'devis' || !s.price_cents ? t('Sur devis') : money(s.price_cents, 'EUR') %> <span class="small muted"><%= unitLabel(s.unit) %></span></td><td><%= s.active ? '' : t('Masqué') %></td><td class="small muted mono"><%= s.slug %></td></tr><% }) %>
+  </tbody></table></div>
+</div>
+<% }) %>
+<%- include('../partials/app-end') %>

@@ -1,0 +1,15 @@
+<%- include('../partials/auth-start') %>
+<h1><%= t('Mot de passe oublié') %></h1>
+<% if (sent) { %>
+  <div class="alert alert-ok"><%= t('Si un compte existe pour cette adresse, un lien de réinitialisation vient d\'être envoyé. Il est valable une heure.') %></div>
+  <a class="btn btn-block" href="/connexion"><%= t('Retour à la connexion') %></a>
+<% } else { %>
+  <p class="sub"><%= t('Indiquez votre adresse : nous vous envoyons un lien pour choisir un nouveau mot de passe.') %></p>
+  <form method="post" action="/mot-de-passe-oublie">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="field"><label for="email"><%= t('Adresse e-mail') %></label><input id="email" type="email" name="email" required autofocus autocomplete="email"></div>
+    <button class="btn btn-primary btn-block btn-lg"><%= t('Envoyer le lien') %></button>
+  </form>
+  <p class="auth-foot"><a href="/connexion"><%= t('Retour à la connexion') %></a></p>
+<% } %>
+<%- include('../partials/auth-end') %>

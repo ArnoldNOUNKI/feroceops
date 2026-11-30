@@ -1,0 +1,29 @@
+<%- include('../partials/site-header', { description: t('Catalogue des services informatiques FeroceOps avec prix en euros et en francs CFA.') }) %>
+<div class="page-head"><div class="wrap">
+  <h1><%= cat ? catName(cat) : t('Catalogue des services') %></h1>
+  <p><%= cat ? (lang === 'en' ? CATEGORY[cat].en_desc : CATEGORY[cat].fr_desc) : t('Prix indicatifs hors taxes. Chaque prestation est confirmée par un devis détaillé avant toute intervention.') %></p>
+</div></div>
+<section class="section" style="padding-top:30px">
+  <div class="wrap">
+    <div class="filters">
+      <a class="chip <%= !cat ? 'on' : '' %>" href="/services"><%= t('Tout') %></a>
+      <% categories.forEach((c) => { %><a class="chip <%= cat === c.key ? 'on' : '' %>" href="/services?categorie=<%= c.key %>"><%= lang === 'en' ? c.en : c.fr %></a><% }) %>
+      <div class="cur-switch"><% ['EUR', 'XAF', 'XOF'].forEach((c) => { %><a class="<%= cur === c ? 'on' : '' %>" href="?<%= cat ? 'categorie=' + cat + '&' : '' %>devise=<%= c %>"><%= c %></a><% }) %></div>
+    </div>
+    <form method="get" action="/services" style="max-width:420px;margin-bottom:24px;display:flex;gap:8px">
+      <% if (cat) { %><input type="hidden" name="categorie" value="<%= cat %>"><% } %>
+      <input type="search" name="q" value="<%= q %>" placeholder="<%= t('Rechercher un service…') %>">
+      <button class="btn"><%- include('../partials/icon', { n: 'search' }) %></button>
+    </form>
+    <% if (!rows.length) { %>
+      <div class="card empty"><%= t('Aucun service ne correspond.') %> <a href="/contact"><%= t('Décrivez-nous votre besoin') %></a></div>
+    <% } else { %>
+      <div class="grid g-3"><% rows.forEach((s) => { %><%- include('../partials/offer', { s, cur }) %><% }) %></div>
+    <% } %>
+    <div class="cta-band" style="margin-top:48px">
+      <div><h2><%= t('Vous ne trouvez pas votre besoin ?') %></h2><p><%= t('Nos ingénieurs construisent des prestations sur mesure.') %></p></div>
+      <a class="btn btn-lg" href="/contact"><%= t('Demander un devis') %></a>
+    </div>
+  </div>
+</section>
+<%- include('../partials/site-footer') %>

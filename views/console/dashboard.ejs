@@ -1,0 +1,34 @@
+<%- include('../partials/app-start') %>
+<% const curList = (o) => Object.keys(o).length ? Object.entries(o).map(([c, v]) => money(v, c)).join(' · ') : '0'; %>
+<div class="topbar"><div><h1><%= t('Pilotage') %></h1><div class="sub"><%= new Date().toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) %></div></div>
+  <div class="actions"><a class="btn" href="/console/factures/nouvelle"><%= t('Nouvelle facture') %></a><a class="btn btn-primary" href="/console/devis/nouveau"><%- include('../partials/icon', { n: 'plus' }) %><%= t('Nouveau devis') %></a></div></div>
+<div class="grid g-4">
+  <div class="card stat"><a href="/console/demandes?statut=nouvelle"><div class="n"><%= k.newReq %></div><div class="l"><%= t('Nouvelles demandes') %></div></a></div>
+  <div class="card stat"><a href="/console/tickets"><div class="n"><%= k.openTk %><% if (k.critTk) { %> <span class="badge b-red" style="vertical-align:middle"><%= k.critTk %> <%= t('critique(s)') %></span><% } %></div><div class="l"><%= t('Tickets ouverts') %></div></a></div>
+  <div class="card stat"><a href="/console/devis?statut=envoye"><div class="n"><%= k.quotesOut %></div><div class="l"><%= t('Devis en attente client') %></div></a></div>
+  <div class="card stat"><a href="/console/prospects"><div class="n"><%= k.leads %></div><div class="l"><%= t('Nouveaux prospects') %></div></a></div>
+</div>
+<div class="grid g-3" style="margin-top:18px">
+  <div class="card stat"><div class="l"><%= t('Récurrent mensuel (contrats actifs)') %></div><div style="font-weight:700;font-size:17px;margin-top:4px"><%= curList(k.mrr) %></div></div>
+  <div class="card stat"><div class="l"><%= t('Encaissé ce mois') %></div><div style="font-weight:700;font-size:17px;margin-top:4px;color:var(--green)"><%= curList(k.paidMonth) %></div></div>
+  <div class="card stat"><a href="/console/factures?statut=a_payer"><div class="l"><%= t('Reste à encaisser') %></div><div style="font-weight:700;font-size:17px;margin-top:4px;color:var(--amber)"><%= curList(k.due) %></div></a></div>
+</div>
+<div class="grid g-2" style="margin-top:18px">
+  <div class="card">
+    <div class="card-head"><h2><%= t('File des tickets') %></h2><a class="small" href="/console/tickets"><%= t('Tout voir') %></a></div>
+    <% if (!tickets.length) { %><div class="empty"><%= t('Aucun ticket ouvert.') %></div><% } else { %>
+    <table class="table"><tbody><% tickets.forEach((x) => { %><tr class="link" data-href="/console/tickets/<%= x.id %>"><td><div class="ref"><%= x.ref %> · <%= x.org %></div><a href="/console/tickets/<%= x.id %>"><%= x.subject %></a></td><td class="right nowrap"><%- badge('priority', x.priority) %><br><span class="small muted"><%= datetime(x.updated_at) %></span></td></tr><% }) %></tbody></table><% } %>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2><%= t('Demandes à traiter') %></h2><a class="small" href="/console/demandes"><%= t('Tout voir') %></a></div>
+    <% if (!requests.length) { %><div class="empty"><%= t('Rien en attente.') %></div><% } else { %>
+    <table class="table"><tbody><% requests.forEach((x) => { %><tr class="link" data-href="/console/demandes/<%= x.id %>"><td><div class="ref"><%= x.ref %> · <%= x.org %></div><a href="/console/demandes/<%= x.id %>"><%= x.title %></a></td><td class="right nowrap"><%- badge('request', x.status) %><br><span class="small muted"><%= datetime(x.created_at) %></span></td></tr><% }) %></tbody></table><% } %>
+  </div>
+</div>
+<% if (overdue.length) { %>
+<div class="card">
+  <div class="card-head"><h2 style="color:var(--red)"><%= t('Factures en retard') %></h2></div>
+  <table class="table"><tbody><% overdue.forEach((i) => { %><tr class="link" data-href="/console/factures/<%= i.id %>"><td class="ref"><%= i.ref %></td><td><%= i.org %></td><td class="nowrap"><b><%= money(i.total_cents, i.currency) %></b></td><td class="small" style="color:var(--red)"><%= date(i.due_date) %></td></tr><% }) %></tbody></table>
+</div>
+<% } %>
+<%- include('../partials/app-end') %>

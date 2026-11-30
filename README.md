@@ -1,0 +1,83 @@
+# FeroceOps — plateforme de services IT dématérialisés
+
+Site public, espace client et console d'équipe pour l'ESN FeroceOps : infogérance, cybersécurité, systèmes et réseaux, cloud, développement, conseil, télécom, support, sauvegarde et formation.
+
+## Fonctionnalités
+
+**Site public** (FR / EN) : catalogue de 31 services avec prix en EUR, XAF ou XOF, pages service, « Comment ça marche », engagement sécurité, formulaire de devis, mentions légales, sitemap et robots.txt.
+
+**Espace client** (`/espace`)
+- Tableau de bord : demandes, tickets, devis à valider, reste à payer, parc
+- Commande de services au catalogue ou besoin sur mesure, avec pièces jointes
+- Tickets d'assistance (priorité, catégorie, équipement concerné, réouverture)
+- Devis validés en ligne (« Bon pour accord » horodaté avec IP) → facture générée automatiquement
+- Factures payables par carte (Stripe), Mobile Money (CinetPay : Orange, MTN, Moov, Wave) ou virement
+- Contrats d'infogérance et inventaire du parc (serveurs, postes, pare-feux, sites…)
+- Coffre de documents chiffré (dossiers contrats, rapports, accès…)
+- Gestion de l'organisation : invitation de collaborateurs, responsable / collaborateur
+
+**Console équipe** (`/console`, double authentification obligatoire)
+- Pilotage : files de tickets et de demandes, récurrent mensuel, encaissements, retards
+- Demandes et tickets : assignation, statuts, réponses, notes internes invisibles du client
+- Devis et factures avec éditeur de lignes, taxes (20 %, 19,25 %, 18 %…), facturation des contrats
+- Fiches clients : contrats, parc, documents (dont internes), utilisateurs
+- Prospects du site → conversion en client en un clic
+- Catalogue modifiable (prix, textes FR/EN, visibilité) — administrateurs
+- Équipe (techniciens / administrateurs) et journal d'audit — administrateurs
+
+## Sécurité
+
+- Mots de passe scrypt (12 caractères min.), verrouillage après 5 échecs, limitation de débit
+- Double authentification TOTP (secret chiffré en base), obligatoire pour l'équipe
+- Sessions : cookie `__Host-` HttpOnly/Secure/SameSite, jeton haché en base, expiration après 2 h d'inactivité, liste des appareils et révocation
+- CSRF sur chaque formulaire + contrôle d'origine
+- Documents chiffrés en AES-256-GCM (IV unique, empreinte SHA-256), toujours servis en pièce jointe, extensions filtrées
+- CSP stricte sans script tiers, HSTS, en-têtes Helmet, aucune page connectée en cache
+- Isolation stricte par organisation, journal d'audit des actions sensibles
+- Paiements confirmés uniquement par webhook signé (Stripe) ou vérification serveur (CinetPay)
+
+## Déploiement sur Coolify
+
+1. Nouvelle ressource → dépôt GitHub `ArnoldNOUNKI/feroceops`, build pack **Dockerfile**, port **3000**.
+2. Volume persistant monté sur **`/data`** (base SQLite + fichiers chiffrés).
+3. Variables d'environnement : voir `.env.example`. Indispensables :
+   - `PUBLIC_URL=https://votre-domaine`
+   - `DOCS_KEY` : `openssl rand -hex 32` — **à sauvegarder hors du serveur**, sans elle les documents sont irrécupérables
+   - `ADMIN_EMAIL` / `ADMIN_PASSWORD` : premier administrateur
+   - `SMTP_*` pour les e-mails (sinon ils sont écrits dans les journaux)
+4. Déployez, connectez-vous, activez la double authentification (exigée pour la console).
+5. Paiements (facultatif) : Stripe → webhook `https://votre-domaine/paiement/stripe/webhook` sur `checkout.session.completed` ; CinetPay → clés API, l'URL de notification est transmise automatiquement.
+
+Sauvegarde : le volume `/data` suffit (avec `DOCS_KEY` conservée à part).
+
+## Développement
+
+```bash
+npm install
+ADMIN_EMAIL=admin@local.test ADMIN_PASSWORD='Admin-Local-2026!' npm run dev
+npm run seed -- --demo     # client de démo : demo@client.test / Demo-Client-2026!
+npm test                   # 27 vérifications de bout en bout
+node scripts/i18n-extract.js   # textes sans traduction anglaise
+```
+
+`STAFF_2FA=off` désactive l'obligation de 2FA pour l'équipe (développement uniquement).
+
+## Structure
+
+```
+src/server.js        application Express, en-têtes de sécurité
+src/routes/          public.js · auth.js · portal.js (espace client) · console.js
+src/security.js      mots de passe, TOTP, chiffrement
+src/web.js           sessions, CSRF, contrôle d'accès, aides de vue
+src/pay.js           Stripe, CinetPay
+src/catalog.js       familles de services et catalogue initial
+src/i18n/en.json     traductions anglaises (le français sert de clé)
+views/               gabarits EJS
+public/              CSS et JS (aucune dépendance front)
+```
+
+## À vérifier avant la mise en ligne
+
+- Faire relire les pages légales (mentions, confidentialité, CGV) selon la forme sociale et les pays de facturation.
+- Ajuster les prix du catalogue depuis la console (`/console/catalogue`).
+- Tester un paiement réel en mode test Stripe et CinetPay.

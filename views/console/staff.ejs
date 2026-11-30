@@ -1,0 +1,29 @@
+<%- include('../partials/app-start') %>
+<div class="topbar"><div><h1><%= t('Équipe') %></h1><div class="sub"><%= t('Techniciens et administrateurs. La double authentification est obligatoire pour accéder à la console.') %></div></div></div>
+<div class="card">
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= t('Nom') %></th><th><%= t('Rôle') %></th><th>2FA</th><th><%= t('Dernière connexion') %></th><th></th></tr></thead>
+    <tbody><% rows.forEach((u) => { %>
+      <tr style="<%= u.active ? '' : 'opacity:.5' %>"><td><b><%= u.name %></b><div class="small muted"><%= u.email %></div></td>
+        <td><span class="badge <%= u.role === 'admin' ? 'b-violet' : 'b-blue' %>"><%= u.role === 'admin' ? t('Administrateur') : t('Technicien') %></span></td>
+        <td><%= u.totp_enabled ? '✓' : '—' %></td><td class="small muted"><%= u.last_login ? datetime(u.last_login) : t('Jamais') %></td>
+        <td class="right nowrap"><% if (u.id !== user.id) { %>
+          <form class="inline-form" method="post" action="/console/equipe/<%= u.id %>"><input type="hidden" name="_csrf" value="<%= csrf %>">
+            <button class="btn btn-sm" name="action" value="role"><%= u.role === 'admin' ? t('Passer technicien') : t('Passer admin') %></button>
+            <% if (u.totp_enabled) { %><button class="btn btn-sm" name="action" value="reset2fa"><%= t('Réinitialiser 2FA') %></button><% } %>
+            <button class="btn btn-sm <%= u.active ? 'btn-danger' : '' %>" name="action" value="toggle"><%= u.active ? t('Désactiver') : t('Réactiver') %></button>
+          </form><% } else { %><span class="small muted"><%= t('Vous') %></span><% } %></td></tr>
+    <% }) %></tbody>
+  </table></div>
+  <form class="reply" method="post" action="/console/equipe">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <h3 style="font-size:14px"><%= t('Ajouter un membre') %></h3>
+    <div class="row-3 row">
+      <div class="field"><input type="text" name="name" placeholder="<%= t('Nom') %>" required></div>
+      <div class="field"><input type="email" name="email" placeholder="<%= t('E-mail') %>" required></div>
+      <div class="field"><select name="role"><option value="tech"><%= t('Technicien') %></option><option value="admin"><%= t('Administrateur') %></option></select></div>
+    </div>
+    <button class="btn btn-primary btn-sm"><%= t('Envoyer l\'invitation') %></button>
+  </form>
+</div>
+<%- include('../partials/app-end') %>

@@ -1,0 +1,13 @@
+<%- include('../partials/app-start') %>
+<div class="topbar"><div><h1><%= t('Assistance') %></h1><div class="sub"><%= t('Signalez un incident ou posez une question à nos techniciens.') %></div></div><a class="btn btn-primary" href="/espace/tickets/nouveau"><%- include('../partials/icon', { n: 'plus' }) %><%= t('Ouvrir un ticket') %></a></div>
+<div class="tabs"><a class="<%= !closed ? 'on' : '' %>" href="/espace/tickets"><%= t('En cours') %></a><a class="<%= closed ? 'on' : '' %>" href="/espace/tickets?statut=fermes"><%= t('Résolus et fermés') %></a></div>
+<div class="card">
+  <% if (!rows.length) { %><div class="empty"><%- include('../partials/icon', { n: 'checkc' }) %><div><%= closed ? t('Aucun ticket fermé.') : t('Aucun ticket en cours.') %></div></div><% } else { %>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= t('Référence') %></th><th><%= t('Objet') %></th><th><%= t('Équipement') %></th><th><%= t('Priorité') %></th><th><%= t('Statut') %></th><th><%= t('Mise à jour') %></th></tr></thead>
+    <tbody><% rows.forEach((x) => { %>
+      <tr class="link" data-href="/espace/tickets/<%= x.id %>"><td class="ref"><%= x.ref %></td><td><a href="/espace/tickets/<%= x.id %>"><%= x.subject %></a><div class="small muted"><%= t(TICKET_CATS[x.category] || x.category) %></div></td><td class="small"><%= x.asset_name || '—' %></td><td><%- badge('priority', x.priority) %></td><td><%- badge('ticket', x.status) %></td><td class="small muted nowrap"><%= datetime(x.updated_at) %></td></tr>
+    <% }) %></tbody>
+  </table></div><% } %>
+</div>
+<%- include('../partials/app-end') %>

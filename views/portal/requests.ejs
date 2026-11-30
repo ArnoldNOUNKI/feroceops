@@ -1,0 +1,13 @@
+<%- include('../partials/app-start') %>
+<div class="topbar"><div><h1><%= t('Mes demandes') %></h1><div class="sub"><%= t('Commandes de services et projets sur mesure.') %></div></div><a class="btn btn-primary" href="/espace/catalogue"><%- include('../partials/icon', { n: 'plus' }) %><%= t('Nouvelle demande') %></a></div>
+<div class="tabs"><a class="<%= st !== 'ouvertes' ? 'on' : '' %>" href="/espace/demandes"><%= t('Toutes') %></a><a class="<%= st === 'ouvertes' ? 'on' : '' %>" href="/espace/demandes?statut=ouvertes"><%= t('En cours') %></a></div>
+<div class="card">
+  <% if (!rows.length) { %><div class="empty"><%- include('../partials/icon', { n: 'inbox' }) %><div><%= t('Aucune demande pour le moment.') %></div><a href="/espace/catalogue"><%= t('Commander un service') %></a></div><% } else { %>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= t('Référence') %></th><th><%= t('Intitulé') %></th><th><%= t('Priorité') %></th><th><%= t('Statut') %></th><th><%= t('Mise à jour') %></th></tr></thead>
+    <tbody><% rows.forEach((x) => { %>
+      <tr class="link" data-href="/espace/demandes/<%= x.id %>"><td class="ref"><%= x.ref %></td><td><a href="/espace/demandes/<%= x.id %>"><%= x.title %></a></td><td><%- badge('priority', x.priority) %></td><td><%- badge('request', x.status) %></td><td class="small muted nowrap"><%= date(x.updated_at) %></td></tr>
+    <% }) %></tbody>
+  </table></div><% } %>
+</div>
+<%- include('../partials/app-end') %>

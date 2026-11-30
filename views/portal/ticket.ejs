@@ -1,0 +1,19 @@
+<%- include('../partials/app-start') %>
+<div class="topbar">
+  <div><div class="crumbs"><a href="/espace/tickets"><%= t('Assistance') %></a> / <span class="mono"><%= tk.ref %></span></div><h1><%= tk.subject %></h1>
+    <div class="status-line" style="margin-top:8px"><%- badge('ticket', tk.status) %> <%- badge('priority', tk.priority) %> <span class="badge b-gray"><%= t(TICKET_CATS[tk.category] || tk.category) %></span></div></div>
+  <form method="post" action="/espace/tickets/<%= tk.id %>/statut"><input type="hidden" name="_csrf" value="<%= csrf %>">
+    <% if (['resolu', 'ferme'].includes(tk.status)) { %><button class="btn btn-sm" name="action" value="rouvrir"><%= t('Rouvrir le ticket') %></button>
+    <% } else { %><button class="btn btn-sm" name="action" value="fermer"><%- include('../partials/icon', { n: 'check' }) %><%= t('Problème résolu, fermer') %></button><% } %>
+  </form>
+</div>
+<% if (tk.status === 'en_attente') { %><div class="alert alert-warn"><%= t('Notre technicien attend votre retour pour continuer.') %></div><% } %>
+<div class="grid g-main">
+  <div><%- include('../partials/thread', { msgs, action: '/espace/tickets/' + tk.id + '/messages', docBase: '/espace/documents/', staffView: false, closed: tk.status === 'ferme' }) %></div>
+  <aside><div class="card card-pad"><dl class="kv">
+    <dt><%= t('Ouvert le') %></dt><dd><%= datetime(tk.created_at) %></dd>
+    <dt><%= t('Équipement') %></dt><dd><%= tk.asset_name || '—' %></dd>
+    <dt><%= t('Technicien') %></dt><dd><%= tk.assignee || t('En cours d\'attribution') %></dd>
+  </dl></div></aside>
+</div>
+<%- include('../partials/app-end') %>

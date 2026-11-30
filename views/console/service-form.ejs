@@ -1,0 +1,23 @@
+<%- include('../partials/app-start') %>
+<div class="topbar"><div><div class="crumbs"><a href="/console/catalogue"><%= t('Catalogue') %></a></div><h1><%= title %></h1></div><% if (s.id) { %><a class="btn btn-sm" href="/services/<%= s.slug %>" target="_blank"><%- include('../partials/icon', { n: 'eye' }) %><%= t('Voir sur le site') %></a><% } %></div>
+<form method="post" action="/console/catalogue/<%= s.id || 'nouveau' %>">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="card card-pad">
+    <div class="row-3 row">
+      <div class="field"><label><%= t('Famille') %></label><select name="category"><% CATEGORIES.forEach((c) => { %><option value="<%= c.key %>" <%= s.category === c.key ? 'selected' : '' %>><%= c.fr %></option><% }) %></select></div>
+      <div class="field"><label><%= t('Prix HT en euros') %></label><input type="text" name="price" value="<%= s.price_cents / 100 %>" inputmode="decimal"><div class="hint"><%= t('0 = sur devis') %></div></div>
+      <div class="field"><label><%= t('Unité') %></label><select name="unit"><% Object.entries(UNITS).forEach(([k, v]) => { %><option value="<%= k %>" <%= s.unit === k ? 'selected' : '' %>><%= v.fr %></option><% }) %></select></div>
+    </div>
+    <div class="row"><div class="field"><label><%= t('Nom (français)') %></label><input type="text" name="name_fr" value="<%= s.name_fr %>" required></div><div class="field"><label><%= t('Nom (anglais)') %></label><input type="text" name="name_en" value="<%= s.name_en %>"></div></div>
+    <div class="row"><div class="field"><label><%= t('Résumé (français)') %></label><textarea name="summary_fr" rows="2" style="min-height:60px"><%= s.summary_fr %></textarea></div><div class="field"><label><%= t('Résumé (anglais)') %></label><textarea name="summary_en" rows="2" style="min-height:60px"><%= s.summary_en %></textarea></div></div>
+    <div class="row"><div class="field"><label><%= t('Description détaillée (français)') %></label><textarea name="details_fr" rows="8"><%= s.details_fr %></textarea><div class="hint"><%= t('Laissée vide, la page du service affiche un texte standard.') %></div></div><div class="field"><label><%= t('Description détaillée (anglais)') %></label><textarea name="details_en" rows="8"><%= s.details_en %></textarea></div></div>
+    <div class="row-3 row">
+      <div class="field"><label><%= t('Engagement de service affiché') %></label><input type="text" name="sla" value="<%= s.sla %>"></div>
+      <div class="field"><label><%= t('Adresse de la page') %></label><input type="text" name="slug" value="<%= s.slug %>" class="mono" placeholder="audit-securite"></div>
+      <div class="field"><label><%= t('Ordre') %></label><input type="number" name="sort" value="<%= s.sort %>"></div>
+    </div>
+    <label class="check"><input type="checkbox" name="active" value="1" <%= s.active ? 'checked' : '' %>> <%= t('Visible sur le site et commandable') %></label>
+  </div>
+  <div class="actions" style="margin-top:16px"><button class="btn btn-primary btn-lg"><%= t('Enregistrer') %></button></div>
+</form>
+<%- include('../partials/app-end') %>

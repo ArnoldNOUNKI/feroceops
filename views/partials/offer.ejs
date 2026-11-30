@@ -1,0 +1,15 @@
+<div class="offer">
+  <div class="cat-l"><%= catName(s.category) %></div>
+  <h3><a href="/services/<%= s.slug %>" style="color:inherit"><%= svcName(s) %></a></h3>
+  <p><%= svcSummary(s) %></p>
+  <div class="price"><%= price(s, cur) %> <% if (s.unit !== 'devis' && s.price_cents) { %><span class="unit"><%= unitLabel(s.unit) %></span><% } %></div>
+  <% if (s.sla) { %><div class="sla"><%- include('icon', { n: 'clock' }) %><%= t(s.sla) %></div><% } else { %><div style="height:14px"></div><% } %>
+  <div class="actions">
+    <% if (user && !isStaff) { %>
+      <a class="btn btn-primary btn-sm" href="/espace/demandes/nouvelle?service=<%= s.slug %>"><%= t('Commander') %></a>
+    <% } else { %>
+      <a class="btn btn-primary btn-sm" href="/inscription"><%= t('Commander') %></a>
+    <% } %>
+    <a class="btn btn-sm" href="/services/<%= s.slug %>"><%= t('Détails') %></a>
+  </div>
+</div>

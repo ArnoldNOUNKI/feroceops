@@ -1,0 +1,38 @@
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <a class="logo" href="/"><span class="mark">F</span><span>Feroce<span class="ops">Ops</span></span></a>
+        <p style="max-width:300px"><%= t('Entreprise de services numériques. Infogérance, cybersécurité, systèmes et réseaux, conseil et développement — pilotés à distance, en toute sécurité.') %></p>
+        <p class="small"><%= COMPANY.address %><br><a href="mailto:<%= COMPANY.email %>" style="display:inline"><%= COMPANY.email %></a><% if (COMPANY.phone) { %><br><%= COMPANY.phone %><% } %></p>
+      </div>
+      <div>
+        <h4><%= t('Services') %></h4>
+        <a href="/services?categorie=infogerance"><%= t('Infogérance') %></a>
+        <a href="/services?categorie=cyber"><%= t('Cybersécurité') %></a>
+        <a href="/services?categorie=reseaux"><%= t('Systèmes & réseaux') %></a>
+        <a href="/services?categorie=dev"><%= t('Développement') %></a>
+        <a href="/services?categorie=conseil"><%= t('Conseil IT') %></a>
+      </div>
+      <div>
+        <h4><%= t('Entreprise') %></h4>
+        <a href="/comment-ca-marche"><%= t('Comment ça marche') %></a>
+        <a href="/securite"><%= t('Notre engagement sécurité') %></a>
+        <a href="/contact"><%= t('Demander un devis') %></a>
+      </div>
+      <div>
+        <h4><%= t('Espace client') %></h4>
+        <a href="/connexion"><%= t('Connexion') %></a>
+        <a href="/inscription"><%= t('Ouvrir un compte') %></a>
+        <a href="/espace/tickets/nouveau"><%= t('Ouvrir un ticket') %></a>
+      </div>
+    </div>
+    <div class="base">
+      <span>© <%= new Date().getFullYear() %> <%= COMPANY.legal %><%= COMPANY.rccm ? ' · RCCM ' + COMPANY.rccm : '' %></span>
+      <span><a href="/mentions-legales" style="display:inline"><%= t('Mentions légales') %></a> · <a href="/confidentialite" style="display:inline"><%= t('Confidentialité') %></a> · <a href="/conditions" style="display:inline"><%= t('Conditions générales') %></a></span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

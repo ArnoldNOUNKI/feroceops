@@ -1,0 +1,11 @@
+<%- include('../partials/app-start') %>
+<div class="topbar"><div><h1><%= t('Factures') %></h1></div><a class="btn btn-primary" href="/console/factures/nouvelle"><%- include('../partials/icon', { n: 'plus' }) %><%= t('Nouvelle facture') %></a></div>
+<div class="tabs"><a class="<%= !st ? 'on' : '' %>" href="/console/factures"><%= t('Toutes') %></a><% Object.entries(STATUS.invoice).forEach(([k, v]) => { %><a class="<%= st === k ? 'on' : '' %>" href="?statut=<%= k %>"><%= t(v[0]) %></a><% }) %></div>
+<div class="card">
+  <% if (!rows.length) { %><div class="empty"><%= t('Aucune facture.') %></div><% } else { %>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= t('Référence') %></th><th><%= t('Client') %></th><th><%= t('Objet') %></th><th><%= t('Montant TTC') %></th><th><%= t('Échéance') %></th><th><%= t('Statut') %></th></tr></thead>
+    <tbody><% rows.forEach((i) => { const late = i.status === 'a_payer' && i.due_date && new Date(i.due_date) < new Date(new Date().toDateString()); %><tr class="link" data-href="/console/factures/<%= i.id %>"><td class="ref"><%= i.ref %></td><td class="small"><%= i.org %></td><td><a href="/console/factures/<%= i.id %>"><%= i.title %></a></td><td class="nowrap"><b><%= money(i.total_cents, i.currency) %></b></td><td class="small" style="<%= late ? 'color:var(--red)' : '' %>"><%= date(i.due_date) %></td><td><%- badge('invoice', i.status) %></td></tr><% }) %></tbody>
+  </table></div><% } %>
+</div>
+<%- include('../partials/app-end') %>

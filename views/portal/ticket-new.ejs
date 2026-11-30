@@ -1,0 +1,30 @@
+<%- include('../partials/app-start') %>
+<div class="topbar"><div><div class="crumbs"><a href="/espace/tickets"><%= t('Assistance') %></a></div><h1><%= t('Ouvrir un ticket') %></h1></div></div>
+<div class="grid g-main">
+  <div class="card card-pad">
+    <% if (error) { %><div class="alert alert-err"><%= error %></div><% } %>
+    <form method="post" action="/espace/tickets" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="field"><label for="subject"><%= t('Objet') %></label><input id="subject" type="text" name="subject" required maxlength="160" value="<%= v.subject || '' %>" placeholder="<%= t('Ex. : impossible de se connecter au VPN') %>"></div>
+      <div class="row-3 row">
+        <div class="field"><label for="category"><%= t('Catégorie') %></label><select id="category" name="category"><% Object.entries(TICKET_CATS).forEach(([k, l]) => { %><option value="<%= k %>" <%= v.category === k ? 'selected' : '' %>><%= t(l) %></option><% }) %></select></div>
+        <div class="field"><label for="priority"><%= t('Priorité') %></label><select id="priority" name="priority"><% ['basse', 'normale', 'haute', 'critique'].forEach((p) => { %><option value="<%= p %>" <%= (v.priority || 'normale') === p ? 'selected' : '' %>><%= t(STATUS.priority[p][0]) %></option><% }) %></select></div>
+        <div class="field"><label for="asset_id"><%= t('Équipement concerné') %></label><select id="asset_id" name="asset_id"><option value=""><%= t('Aucun / je ne sais pas') %></option><% assets.forEach((a) => { %><option value="<%= a.id %>" <%= Number(v.asset_id) === a.id ? 'selected' : '' %>><%= a.name %></option><% }) %></select></div>
+      </div>
+      <div class="field"><label for="body"><%= t('Description') %></label><textarea id="body" name="body" rows="8" required placeholder="<%= t('Que se passe-t-il ? Depuis quand ? Combien d\'utilisateurs sont touchés ? Message d\'erreur exact…') %>"><%= v.body || '' %></textarea></div>
+      <div class="field"><label for="files"><%= t('Captures d\'écran, journaux') %></label><input id="files" type="file" name="files" multiple></div>
+      <p class="hint" style="margin:-6px 0 18px"><%= t('Priorité « Critique » : activité totalement bloquée. Notre équipe d\'astreinte est alertée immédiatement.') %></p>
+      <button class="btn btn-primary btn-lg"><%= t('Ouvrir le ticket') %></button>
+    </form>
+  </div>
+  <aside><div class="card card-pad">
+    <h3><%= t('Délais de prise en charge') %></h3>
+    <dl class="kv small" style="grid-template-columns:90px 1fr">
+      <dt><%- badge('priority', 'critique') %></dt><dd><%= t('1 h, 7j/7 sous contrat') %></dd>
+      <dt><%- badge('priority', 'haute') %></dt><dd><%= t('4 h ouvrées') %></dd>
+      <dt><%- badge('priority', 'normale') %></dt><dd><%= t('1 jour ouvré') %></dd>
+      <dt><%- badge('priority', 'basse') %></dt><dd><%= t('3 jours ouvrés') %></dd>
+    </dl>
+  </div></aside>
+</div>
+<%- include('../partials/app-end') %>

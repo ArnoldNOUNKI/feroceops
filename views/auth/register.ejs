@@ -1,0 +1,27 @@
+<%- include('../partials/auth-start', { wide: true }) %>
+<h1><%= t('Ouvrir votre espace client') %></h1>
+<p class="sub"><%= t('Gratuit et sans engagement. Vous ne payez que les prestations que vous validez.') %></p>
+<% if (error) { %><div class="alert alert-err"><%= error %></div><% } %>
+<form method="post" action="/inscription">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="row">
+    <div class="field"><label for="company"><%= t('Organisation') %></label><input id="company" type="text" name="company" value="<%= v.company || '' %>" required maxlength="120" autocomplete="organization"></div>
+    <div class="field"><label for="country"><%= t('Pays') %></label>
+      <select id="country" name="country" required><option value=""><%= t('Choisir…') %></option><% COUNTRIES.forEach(([c, n, cur]) => { %><option value="<%= c %>" <%= v.country === c ? 'selected' : '' %>><%= n %> (<%= cur === 'EUR' ? '€' : 'FCFA' %>)</option><% }) %></select>
+    </div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="name"><%= t('Votre nom') %></label><input id="name" type="text" name="name" value="<%= v.name || '' %>" required maxlength="120" autocomplete="name"></div>
+    <div class="field"><label for="phone"><%= t('Téléphone') %></label><input id="phone" type="tel" name="phone" value="<%= v.phone || '' %>" autocomplete="tel"></div>
+  </div>
+  <div class="field"><label for="email"><%= t('E-mail professionnel') %></label><input id="email" type="email" name="email" value="<%= v.email || '' %>" required autocomplete="email"></div>
+  <div class="row">
+    <div class="field"><label for="password"><%= t('Mot de passe') %></label><input id="password" type="password" name="password" required minlength="12" autocomplete="new-password"></div>
+    <div class="field"><label for="password2"><%= t('Confirmation') %></label><input id="password2" type="password" name="password2" required minlength="12" autocomplete="new-password"></div>
+  </div>
+  <p class="hint" style="margin:-8px 0 16px"><%= t('12 caractères minimum, avec au moins 3 types parmi : minuscules, majuscules, chiffres, symboles.') %></p>
+  <label class="check" style="margin-bottom:20px"><input type="checkbox" name="terms" value="1" required> <span><%- t('J\'accepte les <a href="/conditions" target="_blank">conditions générales</a> et la <a href="/confidentialite" target="_blank">politique de confidentialité</a>.') %></span></label>
+  <button class="btn btn-primary btn-block btn-lg"><%= t('Créer mon espace') %></button>
+</form>
+<p class="auth-foot"><%= t('Déjà un compte ?') %> <a href="/connexion"><%= t('Se connecter') %></a></p>
+<%- include('../partials/auth-end') %>

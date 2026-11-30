@@ -1,0 +1,31 @@
+<%- include('../partials/app-start') %>
+<div class="topbar">
+  <div><div class="crumbs"><a href="/console/demandes"><%= t('Demandes') %></a> / <span class="mono"><%= rq.ref %></span> · <a href="/console/clients/<%= rq.org_id %>"><%= rq.org %></a></div><h1><%= rq.title %></h1>
+    <div class="status-line" style="margin-top:8px"><%- badge('request', rq.status) %> <%- badge('priority', rq.priority) %></div></div>
+  <a class="btn btn-primary" href="/console/devis/nouveau?demande=<%= rq.id %>"><%- include('../partials/icon', { n: 'file' }) %><%= t('Établir un devis') %></a>
+</div>
+<div class="grid g-main">
+  <div>
+    <div class="card card-pad"><h2 style="font-size:15px"><%= t('Besoin exprimé') %></h2><div><%- nl2br(rq.details) %></div></div>
+    <% quotes.forEach((q) => { %><div class="card card-pad" style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><span class="mono small muted"><%= q.ref %></span> <b><%= q.title %></b> <%- badge('quote', q.status) %></div><div class="actions"><b><%= money(q.total_cents, q.currency) %></b><a class="btn btn-sm" href="/console/devis/<%= q.id %>"><%= t('Ouvrir') %></a></div></div><% }) %>
+    <%- include('../partials/thread', { msgs, action: '/console/demandes/' + rq.id + '/messages', docBase: '/console/documents/', staffView: true }) %>
+  </div>
+  <aside>
+    <div class="card card-pad">
+      <form method="post" action="/console/demandes/<%= rq.id %>">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="field"><label><%= t('Statut') %></label><select name="status"><% Object.entries(STATUS.request).forEach(([k, v]) => { %><option value="<%= k %>" <%= rq.status === k ? 'selected' : '' %>><%= t(v[0]) %></option><% }) %></select></div>
+        <div class="field"><label><%= t('Priorité') %></label><select name="priority"><% Object.entries(STATUS.priority).forEach(([k, v]) => { %><option value="<%= k %>" <%= rq.priority === k ? 'selected' : '' %>><%= t(v[0]) %></option><% }) %></select></div>
+        <div class="field"><label><%= t('Expert assigné') %></label><select name="assignee_id"><option value=""><%= t('Non assigné') %></option><% staff.forEach((s) => { %><option value="<%= s.id %>" <%= rq.assignee_id === s.id ? 'selected' : '' %>><%= s.name %></option><% }) %></select></div>
+        <button class="btn btn-block"><%= t('Mettre à jour') %></button>
+      </form>
+    </div>
+    <div class="card card-pad"><dl class="kv">
+      <dt><%= t('Service') %></dt><dd><%= rq.name_fr || t('Sur mesure') %></dd>
+      <dt><%= t('Demandeur') %></dt><dd><%= rq.author || '—' %><br><span class="small"><a href="mailto:<%= rq.author_email %>"><%= rq.author_email %></a></span></dd>
+      <dt><%= t('Devise') %></dt><dd><%= rq.currency %></dd>
+      <dt><%= t('Créée le') %></dt><dd><%= datetime(rq.created_at) %></dd>
+    </dl></div>
+  </aside>
+</div>
+<%- include('../partials/app-end') %>

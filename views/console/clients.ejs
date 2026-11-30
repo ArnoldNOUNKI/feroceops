@@ -1,0 +1,29 @@
+<%- include('../partials/app-start') %>
+<div class="topbar"><div><h1><%= t('Clients') %></h1><div class="sub"><%= rows.length %> <%= t('organisation(s)') %></div></div>
+  <form method="get" style="display:flex;gap:8px"><input type="search" name="q" value="<%= q %>" placeholder="<%= t('Rechercher…') %>" style="width:220px"><button class="btn"><%- include('../partials/icon', { n: 'search' }) %></button></form></div>
+<div class="card">
+  <% if (!rows.length) { %><div class="empty"><%= t('Aucun client.') %></div><% } else { %>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= t('Organisation') %></th><th><%= t('Pays') %></th><th><%= t('Utilisateurs') %></th><th><%= t('Tickets ouverts') %></th><th><%= t('Récurrent / mois') %></th><th><%= t('Impayé') %></th></tr></thead>
+    <tbody><% rows.forEach((o) => { %><tr class="link" data-href="/console/clients/<%= o.id %>"><td><a href="/console/clients/<%= o.id %>"><b><%= o.name %></b></a><div class="small muted"><%= t('Depuis le') %> <%= date(o.created_at) %></div></td><td class="small"><%= (COUNTRIES.find((c) => c[0] === o.country) || [0, o.country])[1] %></td><td><%= o.users %></td><td><%= o.open_tk || '—' %></td><td class="nowrap"><%= o.mrr ? money(o.mrr, o.currency) : '—' %></td><td class="nowrap" style="<%= o.due ? 'color:var(--amber)' : '' %>"><%= o.due ? money(o.due, o.currency) : '—' %></td></tr><% }) %></tbody>
+  </table></div><% } %>
+</div>
+<details class="box" style="margin-top:18px" <%= rows.length ? '' : 'open' %>>
+  <summary><%- include('../partials/icon', { n: 'plus' }) %><%= t('Créer un client') %></summary>
+  <div class="inner">
+    <form method="post" action="/console/clients">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="row-3 row">
+        <div class="field"><label><%= t('Organisation') %></label><input type="text" name="name" required maxlength="120"></div>
+        <div class="field"><label><%= t('Pays') %></label><select name="country" required><% COUNTRIES.forEach(([c, n, cur]) => { %><option value="<%= c %>" <%= c === 'CM' ? 'selected' : '' %>><%= n %> (<%= cur %>)</option><% }) %></select></div>
+        <div class="field"><label><%= t('Téléphone') %></label><input type="tel" name="phone"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label><%= t('Contact principal') %></label><input type="text" name="contact" maxlength="120"></div>
+        <div class="field"><label><%= t('E-mail du contact (invitation envoyée)') %></label><input type="email" name="email"></div>
+      </div>
+      <button class="btn btn-primary"><%= t('Créer le client') %></button>
+    </form>
+  </div>
+</details>
+<%- include('../partials/app-end') %>

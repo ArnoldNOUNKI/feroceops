@@ -1,0 +1,33 @@
+<%- include('../partials/app-start') %>
+<% const FL = { general: 'Général', contrats: 'Contrats', rapports: 'Rapports', demandes: 'Demandes', tickets: 'Tickets', acces: 'Accès & identifiants' }; %>
+<div class="topbar"><div><h1><%= t('Documents') %></h1><div class="sub"><%- include('../partials/icon', { n: 'lock' }) %> <%= t('Coffre chiffré (AES-256). Accessible uniquement à votre organisation et à l\'équipe en charge.') %></div></div></div>
+<div class="grid" style="grid-template-columns:220px minmax(0,1fr);align-items:start">
+  <div class="card" style="padding:8px">
+    <div class="folder-list">
+      <a class="<%= !folder ? 'on' : '' %>" href="/espace/documents"><span><%= t('Tous') %></span><span class="faint"><%= Object.values(counts).reduce((a, b) => a + b, 0) %></span></a>
+      <% FOLDERS.forEach((f) => { %><a class="<%= folder === f ? 'on' : '' %>" href="/espace/documents?dossier=<%= f %>"><span><%= t(FL[f]) %></span><span class="faint"><%= counts[f] || 0 %></span></a><% }) %>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <form class="card-pad" method="post" action="/espace/documents" enctype="multipart/form-data" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div style="flex:1;min-width:220px"><label for="files"><%= t('Déposer des fichiers') %></label><input id="files" type="file" name="files" multiple required></div>
+        <div><label for="folder"><%= t('Dossier') %></label><select id="folder" name="folder" style="width:auto"><% FOLDERS.filter((f) => !['demandes', 'tickets'].includes(f)).forEach((f) => { %><option value="<%= f %>" <%= folder === f ? 'selected' : '' %>><%= t(FL[f]) %></option><% }) %></select></div>
+        <button class="btn btn-primary"><%- include('../partials/icon', { n: 'lock' }) %><%= t('Chiffrer et déposer') %></button>
+      </form>
+    </div>
+    <div class="card">
+      <% if (!rows.length) { %><div class="empty"><%- include('../partials/icon', { n: 'folder' }) %><div><%= t('Aucun document dans ce dossier.') %></div></div><% } else { %>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th><%= t('Nom') %></th><th><%= t('Dossier') %></th><th><%= t('Taille') %></th><th><%= t('Déposé par') %></th><th><%= t('Date') %></th><th></th></tr></thead>
+        <tbody><% rows.forEach((d) => { %>
+          <tr><td><a href="/espace/documents/<%= d.id %>"><%- include('../partials/icon', { n: 'file' }) %> <%= d.name %></a></td><td class="small"><%= t(FL[d.folder] || d.folder) %></td><td class="small muted nowrap"><%= fileSize(d.size) %></td><td class="small"><%= d.uploader || '—' %></td><td class="small muted nowrap"><%= date(d.created_at) %></td>
+            <td class="right nowrap"><a class="btn btn-sm" href="/espace/documents/<%= d.id %>" title="<%= t('Télécharger') %>"><%- include('../partials/icon', { n: 'download' }) %></a>
+              <% if (d.uploader_id === user.id || user.org_role === 'owner') { %><form class="inline-form" method="post" action="/espace/documents/<%= d.id %>/supprimer" data-confirm="<%= t('Supprimer définitivement ce document ?') %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-danger" title="<%= t('Supprimer') %>"><%- include('../partials/icon', { n: 'x' }) %></button></form><% } %></td></tr>
+        <% }) %></tbody>
+      </table></div><% } %>
+    </div>
+  </div>
+</div>
+<%- include('../partials/app-end') %>

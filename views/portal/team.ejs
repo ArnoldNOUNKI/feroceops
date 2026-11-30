@@ -1,0 +1,42 @@
+<%- include('../partials/app-start') %>
+<div class="topbar"><div><h1><%= t('Mon organisation') %></h1><div class="sub"><%= COUNTRIES.find((c) => c[0] === org.country)?.[1] || org.country %> · <%= t('Facturation en {cur}', { cur: org.currency }) %></div></div></div>
+<div class="grid g-main">
+  <div class="card">
+    <div class="card-head"><h2><%= t('Membres') %></h2></div>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th><%= t('Nom') %></th><th><%= t('Rôle') %></th><th>2FA</th><th><%= t('Dernière connexion') %></th><th></th></tr></thead>
+      <tbody><% members.forEach((m) => { %>
+        <tr style="<%= m.active ? '' : 'opacity:.55' %>"><td><b><%= m.name %></b><div class="small muted"><%= m.email %></div></td>
+          <td><span class="badge <%= m.org_role === 'owner' ? 'b-violet' : 'b-gray' %>"><%= m.org_role === 'owner' ? t('Responsable') : t('Collaborateur') %></span></td>
+          <td><%= m.totp_enabled ? '✓' : '—' %></td><td class="small muted"><%= m.last_login ? datetime(m.last_login) : t('Jamais') %></td>
+          <td class="right"><% if (user.org_role === 'owner' && m.id !== user.id) { %><form class="inline-form" method="post" action="/espace/equipe/<%= m.id %>/statut"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm <%= m.active ? 'btn-danger' : '' %>"><%= m.active ? t('Désactiver') : t('Réactiver') %></button></form><% } %></td></tr>
+      <% }) %></tbody>
+    </table></div>
+    <% if (user.org_role === 'owner') { %>
+    <form class="reply" method="post" action="/espace/equipe/inviter">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <h3 style="font-size:14px"><%= t('Inviter un collaborateur') %></h3>
+      <div class="row-3 row">
+        <div class="field"><input type="text" name="name" placeholder="<%= t('Nom') %>" required></div>
+        <div class="field"><input type="email" name="email" placeholder="<%= t('E-mail') %>" required></div>
+        <div class="field"><select name="org_role"><option value="member"><%= t('Collaborateur') %></option><option value="owner"><%= t('Responsable (valide devis)') %></option></select></div>
+      </div>
+      <button class="btn btn-primary btn-sm"><%= t('Envoyer l\'invitation') %></button>
+    </form>
+    <% } %>
+  </div>
+  <aside>
+    <div class="card card-pad">
+      <h3><%= t('Informations de facturation') %></h3>
+      <form method="post" action="/espace/equipe/organisation">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="field"><label><%= t('Raison sociale') %></label><input type="text" name="name" value="<%= org.name %>" <%= user.org_role !== 'owner' ? 'disabled' : '' %>></div>
+        <div class="field"><label><%= t('Adresse') %></label><textarea name="address" rows="3" style="min-height:70px" <%= user.org_role !== 'owner' ? 'disabled' : '' %>><%= org.address %></textarea></div>
+        <div class="field"><label><%= t('N° fiscal (NIU, TVA, SIRET…)') %></label><input type="text" name="tax_id" value="<%= org.tax_id %>" <%= user.org_role !== 'owner' ? 'disabled' : '' %>></div>
+        <div class="field"><label><%= t('Téléphone') %></label><input type="tel" name="phone" value="<%= org.phone %>" <%= user.org_role !== 'owner' ? 'disabled' : '' %>></div>
+        <% if (user.org_role === 'owner') { %><button class="btn btn-block"><%= t('Enregistrer') %></button><% } %>
+      </form>
+    </div>
+  </aside>
+</div>
+<%- include('../partials/app-end') %>

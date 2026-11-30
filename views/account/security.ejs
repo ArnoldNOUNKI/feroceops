@@ -1,0 +1,58 @@
+<%- include('../partials/app-start') %>
+<div class="topbar"><div><h1><%= t('Sécurité du compte') %></h1><div class="sub"><%= user.email %></div></div></div>
+<div class="grid g-2">
+  <div class="card card-pad">
+    <h2><%- include('../partials/icon', { n: 'key' }) %> <%= t('Double authentification') %></h2>
+    <% if (user.totp_enabled) { %>
+      <p><span class="badge b-green"><%= t('Activée') %></span></p>
+      <p class="small muted"><%= t('Un code de votre application est demandé à chaque connexion.') %></p>
+      <% if (!isStaff) { %>
+      <details class="box"><summary><%= t('Désactiver') %></summary><div class="inner">
+        <form method="post" action="/compte/2fa/desactiver"><input type="hidden" name="_csrf" value="<%= csrf %>">
+          <div class="field"><label><%= t('Confirmez avec votre mot de passe') %></label><input type="password" name="password" required autocomplete="current-password"></div>
+          <button class="btn btn-danger btn-sm"><%= t('Désactiver la double authentification') %></button></form>
+      </div></details>
+      <% } %>
+    <% } else { %>
+      <p class="small muted"><%= t('1. Installez une application d\'authentification (Google Authenticator, Microsoft Authenticator, Aegis, 1Password…).') %><br><%= t('2. Scannez ce code ou saisissez la clé manuellement.') %><br><%= t('3. Entrez le code à 6 chiffres affiché.') %></p>
+      <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:16px">
+        <div class="qr"><img src="<%= setup.qr %>" alt="QR code" width="160" height="160"></div>
+        <div><div class="small muted"><%= t('Clé') %></div><div class="secret"><%= setup.secret %></div></div>
+      </div>
+      <form method="post" action="/compte/2fa/activer" style="display:flex;gap:8px;max-width:340px"><input type="hidden" name="_csrf" value="<%= csrf %>">
+        <input type="text" name="code" inputmode="numeric" maxlength="7" required placeholder="123456" autocomplete="one-time-code" class="mono">
+        <button class="btn btn-primary"><%= t('Activer') %></button></form>
+    <% } %>
+  </div>
+  <div class="card card-pad">
+    <h2><%- include('../partials/icon', { n: 'lock' }) %> <%= t('Mot de passe') %></h2>
+    <form method="post" action="/compte/mot-de-passe"><input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="field"><label><%= t('Mot de passe actuel') %></label><input type="password" name="current" required autocomplete="current-password"></div>
+      <div class="row"><div class="field"><label><%= t('Nouveau') %></label><input type="password" name="password" required minlength="12" autocomplete="new-password"></div>
+        <div class="field"><label><%= t('Confirmation') %></label><input type="password" name="password2" required minlength="12" autocomplete="new-password"></div></div>
+      <button class="btn"><%= t('Changer le mot de passe') %></button>
+    </form>
+    <hr style="border:0;border-top:1px solid var(--line-2);margin:22px 0">
+    <h3><%= t('Profil') %></h3>
+    <form method="post" action="/compte/profil"><input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="row"><div class="field"><label><%= t('Nom') %></label><input type="text" name="name" value="<%= user.name %>" required></div>
+        <div class="field"><label><%= t('Téléphone') %></label><input type="tel" name="phone" value="<%= user.phone %>"></div></div>
+      <button class="btn btn-sm"><%= t('Enregistrer') %></button>
+    </form>
+  </div>
+</div>
+<div class="card">
+  <div class="card-head"><h2><%= t('Appareils connectés') %></h2>
+    <% if (sessions.length > 1) { %><form method="post" action="/compte/sessions/revoquer"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-danger" name="id" value="all"><%= t('Déconnecter les autres appareils') %></button></form><% } %></div>
+  <div class="table-wrap"><table class="table"><tbody>
+    <% sessions.forEach((s) => { %><tr><td><div class="small"><%= s.ua ? s.ua.replace(/\(.*?\)/g, '').slice(0, 80) : '—' %></div><div class="small muted mono"><%= s.ip %></div></td><td class="small muted"><%= t('Actif') %> <%= datetime(s.seen_at) %></td>
+      <td class="right"><% if (s.id === current) { %><span class="badge b-green"><%= t('Cet appareil') %></span><% } else { %><form class="inline-form" method="post" action="/compte/sessions/revoquer"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm" name="id" value="<%= s.id %>"><%= t('Déconnecter') %></button></form><% } %></td></tr><% }) %>
+  </tbody></table></div>
+</div>
+<div class="card">
+  <div class="card-head"><h2><%= t('Activité récente') %></h2></div>
+  <div class="table-wrap"><table class="table"><tbody>
+    <% log.forEach((l) => { %><tr><td class="mono small"><%= l.action %></td><td class="small"><%= l.detail %></td><td class="small muted mono"><%= l.ip %></td><td class="small muted nowrap right"><%= datetime(l.created_at) %></td></tr><% }) %>
+  </tbody></table></div>
+</div>
+<%- include('../partials/app-end') %>

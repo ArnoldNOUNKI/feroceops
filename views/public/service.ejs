@@ -1,0 +1,44 @@
+<%- include('../partials/site-header', { description: svcSummary(s) }) %>
+<div class="page-head"><div class="wrap">
+  <div class="crumbs"><a href="/services"><%= t('Services') %></a> / <a href="/services?categorie=<%= s.category %>"><%= catName(s.category) %></a></div>
+  <h1><%= svcName(s) %></h1>
+  <p><%= svcSummary(s) %></p>
+</div></div>
+<section class="section" style="padding-top:34px">
+  <div class="wrap grid g-main">
+    <div>
+      <div class="card card-pad prose">
+        <% const details = lang === 'en' ? s.details_en : s.details_fr; %>
+        <% if (details) { %><%- nl2br(details) %><% } else { %>
+          <h2 style="margin-top:0"><%= t('Ce qui est inclus') %></h2>
+          <ul>
+            <li><%= t('Un interlocuteur technique dédié et un fil de discussion dans votre espace client') %></li>
+            <li><%= t('Une intervention à distance via un accès sécurisé et journalisé') %></li>
+            <li><%= t('Un compte rendu et les livrables déposés dans votre coffre de documents chiffré') %></li>
+            <li><%= t('Un devis détaillé validé par vous avant tout démarrage') %></li>
+          </ul>
+          <h2><%= t('Comment se déroule la prestation') %></h2>
+          <p><%= t('Vous passez commande depuis votre espace en décrivant votre contexte. Un expert vous contacte pour préciser le périmètre, puis vous envoie le devis. Après validation en ligne, l\'intervention est planifiée et vous suivez chaque étape en temps réel.') %></p>
+        <% } %>
+      </div>
+    </div>
+    <aside>
+      <div class="card card-pad">
+        <div class="muted small"><%= t('Tarif indicatif') %></div>
+        <div style="font-size:24px;font-weight:700;margin:4px 0"><%= price(s, cur) %></div>
+        <% if (s.unit !== 'devis' && s.price_cents) { %><div class="muted small" style="margin-bottom:12px"><%= unitLabel(s.unit) %></div><% } %>
+        <% if (s.sla) { %><p class="small" style="color:var(--green)"><%- include('../partials/icon', { n: 'clock' }) %> <%= t(s.sla) %></p><% } %>
+        <a class="btn btn-primary btn-block" href="<%= user && !isStaff ? '/espace/demandes/nouvelle?service=' + s.slug : '/inscription' %>"><%= t('Commander ce service') %></a>
+        <a class="btn btn-block" style="margin-top:8px" href="/contact?service=<%= s.slug %>"><%= t('Poser une question') %></a>
+        <div class="cur-switch" style="margin:14px 0 0"><% ['EUR', 'XAF', 'XOF'].forEach((c) => { %><a class="<%= cur === c ? 'on' : '' %>" href="?devise=<%= c %>"><%= c %></a><% }) %></div>
+      </div>
+      <% if (related.length) { %>
+        <div class="card card-pad">
+          <h3><%= t('Services associés') %></h3>
+          <% related.forEach((x) => { %><p style="margin:0 0 8px"><a href="/services/<%= x.slug %>"><%= svcName(x) %></a></p><% }) %>
+        </div>
+      <% } %>
+    </aside>
+  </div>
+</section>
+<%- include('../partials/site-footer') %>

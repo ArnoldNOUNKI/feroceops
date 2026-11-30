@@ -1,0 +1,15 @@
+<%- include('../partials/app-start') %>
+<div class="topbar">
+  <div><div class="crumbs"><a href="/console/devis"><%= t('Devis') %></a> / <a href="/console/clients/<%= q.org_id %>"><%= q.org %></a></div><h1><%= q.title %></h1>
+    <div class="status-line" style="margin-top:8px"><%- badge('quote', q.status) %><% if (q.req_ref) { %> <a class="small" href="/console/demandes/<%= q.request_id %>"><%= q.req_ref %></a><% } %><% if (q.decided_at) { %> <span class="small muted"><%= t('Décision de {name} le {date}', { name: q.decider || '—', date: datetime(q.decided_at) }) %></span><% } %></div></div>
+  <div class="actions">
+    <button class="btn btn-sm" data-print><%- include('../partials/icon', { n: 'printer' }) %><%= t('Imprimer') %></button>
+    <% if (q.status === 'brouillon') { %>
+      <a class="btn btn-sm" href="/console/devis/<%= q.id %>?modifier=1"><%= t('Modifier') %></a>
+      <form class="inline-form" method="post" action="/console/devis/<%= q.id %>/envoyer"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-primary btn-sm"><%- include('../partials/icon', { n: 'send' }) %><%= t('Envoyer au client') %></button></form>
+    <% } %>
+    <% if (inv) { %><a class="btn btn-sm" href="/console/factures/<%= inv.id %>"><%= t('Facture') %> <%= inv.ref %></a><% } %>
+  </div>
+</div>
+<%- include('../partials/docsheet', { d: q, items, kind: 'devis', clientOrg: { name: q.org, address: q.org_address, tax_id: q.org_tax } }) %>
+<%- include('../partials/app-end') %>

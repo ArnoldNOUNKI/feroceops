@@ -1,0 +1,12 @@
+<%- include('../partials/app-start') %>
+<div class="topbar"><div><h1><%= t('Devis') %></h1><div class="sub"><%= t('Consultez et validez vos devis en ligne.') %></div></div></div>
+<div class="card">
+  <% if (!rows.length) { %><div class="empty"><%- include('../partials/icon', { n: 'file' }) %><div><%= t('Aucun devis pour le moment.') %></div></div><% } else { %>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= t('Référence') %></th><th><%= t('Objet') %></th><th><%= t('Montant TTC') %></th><th><%= t('Validité') %></th><th><%= t('Statut') %></th></tr></thead>
+    <tbody><% rows.forEach((q) => { %>
+      <tr class="link" data-href="/espace/devis/<%= q.id %>"><td class="ref"><%= q.ref %></td><td><a href="/espace/devis/<%= q.id %>"><%= q.title %></a></td><td class="nowrap"><b><%= money(q.total_cents, q.currency) %></b></td><td class="small muted"><%= date(q.valid_until) %></td><td><%- badge('quote', q.status) %></td></tr>
+    <% }) %></tbody>
+  </table></div><% } %>
+</div>
+<%- include('../partials/app-end') %>

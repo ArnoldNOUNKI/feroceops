@@ -1,0 +1,10 @@
+<%- include('../partials/app-start') %>
+<div class="topbar">
+  <div><h1><%= t('Commander un service') %></h1><div class="sub"><%= t('Prix indicatifs hors taxes en {cur}. Chaque commande est confirmée par un devis.', { cur: org.currency === 'EUR' ? 'euros' : 'FCFA' }) %></div></div>
+  <a class="btn" href="/espace/demandes/nouvelle"><%= t('Besoin sur mesure') %></a>
+</div>
+<% categories.forEach((c) => { const list = rows.filter((s) => s.category === c.key); if (!list.length) return; %>
+  <h2 style="margin:26px 0 12px;display:flex;align-items:center;gap:8px"><%- include('../partials/icon', { n: c.icon }) %><%= lang === 'en' ? c.en : c.fr %></h2>
+  <div class="grid g-3"><% list.forEach((s) => { %><%- include('../partials/offer', { s, cur: org.currency }) %><% }) %></div>
+<% }) %>
+<%- include('../partials/app-end') %>

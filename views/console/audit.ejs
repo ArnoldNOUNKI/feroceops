@@ -1,0 +1,14 @@
+<%- include('../partials/app-start') %>
+<div class="topbar"><div><h1><%= t('Journal d\'audit') %></h1><div class="sub"><%= t('Actions sensibles de tous les utilisateurs, conservées pour la traçabilité.') %></div></div>
+  <form method="get" style="display:flex;gap:8px"><input type="search" name="q" value="<%= q %>" placeholder="<%= t('Action, détail, e-mail…') %>" style="width:240px"><button class="btn"><%- include('../partials/icon', { n: 'search' }) %></button></form></div>
+<div class="card">
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= t('Date') %></th><th><%= t('Utilisateur') %></th><th><%= t('Organisation') %></th><th><%= t('Action') %></th><th><%= t('Détail') %></th><th>IP</th></tr></thead>
+    <tbody><% rows.forEach((a) => { %><tr><td class="small nowrap muted"><%= datetime(a.created_at) %></td><td class="small"><%= a.name || '—' %><div class="faint"><%= a.email || '' %></div></td><td class="small"><%= a.org || '—' %></td><td class="mono small"><%= a.action %></td><td class="small"><%= a.detail %></td><td class="mono small muted"><%= a.ip || '' %></td></tr><% }) %></tbody>
+  </table></div>
+  <div class="actions" style="padding:14px 20px;justify-content:space-between">
+    <% if (page > 1) { %><a class="btn btn-sm" href="?page=<%= page - 1 %>&q=<%= encodeURIComponent(q) %>">← <%= t('Plus récents') %></a><% } else { %><span></span><% } %>
+    <% if (more) { %><a class="btn btn-sm" href="?page=<%= page + 1 %>&q=<%= encodeURIComponent(q) %>"><%= t('Plus anciens') %> →</a><% } %>
+  </div>
+</div>
+<%- include('../partials/app-end') %>

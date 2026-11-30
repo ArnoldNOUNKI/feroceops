@@ -1,0 +1,28 @@
+<%- include('head', { area: 'public' }) %>
+<body>
+<header class="site-head">
+  <div class="wrap">
+    <a class="logo" href="/"><span class="mark">F</span><span>Feroce<span class="ops">Ops</span></span></a>
+    <nav class="site-nav" id="site-nav">
+      <a href="/services" class="<%= path.startsWith('/services') ? 'on' : '' %>"><%= t('Services') %></a>
+      <a href="/comment-ca-marche" class="<%= path === '/comment-ca-marche' ? 'on' : '' %>"><%= t('Comment ça marche') %></a>
+      <a href="/securite" class="<%= path === '/securite' ? 'on' : '' %>"><%= t('Sécurité') %></a>
+      <a href="/contact" class="<%= path === '/contact' ? 'on' : '' %>"><%= t('Contact') %></a>
+    </nav>
+    <div class="head-actions">
+      <form class="lang-form hide-m" method="post" action="/langue">
+        <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="back" value="<%= path %>">
+        <button class="lang-btn" name="lang" value="<%= lang === 'en' ? 'fr' : 'en' %>"><%= lang === 'en' ? 'FR' : 'EN' %></button>
+      </form>
+      <% if (user) { %>
+        <a class="btn btn-dark" href="<%= isStaff ? '/console' : '/espace' %>"><%= isStaff ? t('Console') : t('Mon espace') %></a>
+      <% } else { %>
+        <a class="btn btn-ghost hide-m" href="/connexion"><%= t('Connexion') %></a>
+        <a class="btn btn-primary" href="/inscription"><%= t('Ouvrir un compte') %></a>
+      <% } %>
+      <button class="btn btn-ghost menu-toggle" data-toggle-nav aria-label="Menu"><%- include('icon', { n: 'menu' }) %></button>
+    </div>
+  </div>
+</header>
+<main>
+<% if (flash) { %><div class="wrap" style="padding-top:18px"><div class="alert alert-<%= flash.kind %>"><%= flash.text %></div></div><% } %>

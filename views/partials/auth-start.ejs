@@ -1,0 +1,19 @@
+<%- include('head', { area: 'auth' }) %>
+<body>
+<div class="auth">
+  <div class="auth-side">
+    <a class="logo" href="/"><span class="mark">F</span><span>Feroce<span style="color:#ff8a57">Ops</span></span></a>
+    <div>
+      <h2><%= t('Toute votre informatique, pilotée depuis un seul espace.') %></h2>
+      <ul>
+        <li><%- include('icon', { n: 'check' }) %><%= t('Commandez des services et suivez leur avancement') %></li>
+        <li><%- include('icon', { n: 'check' }) %><%= t('Ouvrez des tickets d\'assistance prioritaires') %></li>
+        <li><%- include('icon', { n: 'check' }) %><%= t('Validez vos devis et payez en ligne') %></li>
+        <li><%- include('icon', { n: 'check' }) %><%= t('Conservez vos documents dans un coffre chiffré') %></li>
+      </ul>
+    </div>
+    <div class="small" style="color:#66748a">© <%= new Date().getFullYear() %> <%= COMPANY.legal %> · <a href="/securite" style="color:#8d9aae"><%= t('Sécurité') %></a></div>
+  </div>
+  <div class="auth-main">
+    <div class="auth-box<%= typeof wide !== 'undefined' && wide ? ' wide' : '' %>">
+      <% if (flash) { %><div class="alert alert-<%= flash.kind %>"><%= flash.text %></div><% } %>

@@ -1,0 +1,49 @@
+<%- include('../partials/app-start') %>
+<div class="topbar"><div><div class="crumbs"><a href="/espace/demandes"><%= t('Mes demandes') %></a></div><h1><%= t('Nouvelle demande') %></h1></div></div>
+<div class="grid g-main">
+  <div class="card card-pad">
+    <% if (error) { %><div class="alert alert-err"><%= error %></div><% } %>
+    <form method="post" action="/espace/demandes" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="field"><label for="service_id"><%= t('Service') %></label>
+        <select id="service_id" name="service_id">
+          <option value=""><%= t('Besoin sur mesure / autre') %></option>
+          <% CATEGORY && Object.keys(CATEGORY).forEach((k) => { const list = services.filter((s) => s.category === k); if (!list.length) return; %>
+            <optgroup label="<%= catName(k) %>"><% list.forEach((s) => { %><option value="<%= s.id %>" <%= (svc && svc.id === s.id) || Number(v.service_id) === s.id ? 'selected' : '' %>><%= svcName(s) %> — <%= price(s, org.currency) %></option><% }) %></optgroup>
+          <% }) %>
+        </select>
+      </div>
+      <div class="field"><label for="title"><%= t('Intitulé') %></label><input id="title" type="text" name="title" maxlength="160" value="<%= v.title || (svc ? svcName(svc) : '') %>" placeholder="<%= t('Ex. : audit de notre réseau avant certification') %>"></div>
+      <div class="field"><label for="details"><%= t('Description du besoin') %></label><textarea id="details" name="details" rows="8" required minlength="10" placeholder="<%= t('Contexte, périmètre (nombre de postes, serveurs, sites), délais souhaités, contraintes…') %>"><%= v.details || '' %></textarea></div>
+      <div class="row">
+        <div class="field"><label for="priority"><%= t('Urgence') %></label>
+          <select id="priority" name="priority"><% ['basse', 'normale', 'haute', 'critique'].forEach((p) => { %><option value="<%= p %>" <%= (v.priority || 'normale') === p ? 'selected' : '' %>><%= t(STATUS.priority[p][0]) %></option><% }) %></select>
+        </div>
+        <div class="field"><label for="files"><%= t('Pièces jointes') %></label><input id="files" type="file" name="files" multiple><div class="hint"><%= t('5 fichiers max. Chiffrés dès réception.') %></div></div>
+      </div>
+      <div class="alert alert-info small"><%- include('../partials/icon', { n: 'lock' }) %> <%= t('Ne saisissez pas de mot de passe ici. Si nous avons besoin d\'accès, nous vous demanderons de les déposer dans le dossier « Accès » du coffre.') %></div>
+      <button class="btn btn-primary btn-lg"><%= t('Envoyer la demande') %></button>
+    </form>
+  </div>
+  <aside>
+    <% if (svc) { %>
+      <div class="card card-pad">
+        <div class="muted small"><%= catName(svc.category) %></div>
+        <h3 style="margin:4px 0 8px"><%= svcName(svc) %></h3>
+        <p class="small muted"><%= svcSummary(svc) %></p>
+        <div style="font-weight:700;font-size:18px"><%= price(svc, org.currency) %></div>
+        <% if (svc.unit !== 'devis' && svc.price_cents) { %><div class="small muted"><%= unitLabel(svc.unit) %></div><% } %>
+      </div>
+    <% } %>
+    <div class="card card-pad">
+      <h3><%= t('Et ensuite ?') %></h3>
+      <ul class="timeline">
+        <li class="cur"><%- include('../partials/icon', { n: 'circle' }) %><%= t('Vous envoyez la demande') %></li>
+        <li><%- include('../partials/icon', { n: 'circle' }) %><%= t('Un expert l\'étudie et vous écrit') %></li>
+        <li><%- include('../partials/icon', { n: 'circle' }) %><%= t('Vous recevez et validez le devis') %></li>
+        <li><%- include('../partials/icon', { n: 'circle' }) %><%= t('Nous intervenons') %></li>
+      </ul>
+    </div>
+  </aside>
+</div>
+<%- include('../partials/app-end') %>

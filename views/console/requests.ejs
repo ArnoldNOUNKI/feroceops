@@ -1,0 +1,14 @@
+<%- include('../partials/app-start') %>
+<div class="topbar"><div><h1><%= t('Demandes') %></h1></div></div>
+<div class="tabs">
+  <% [['actives', 'Actives'], ['nouvelle', 'Nouvelles'], ['en_etude', 'En étude'], ['devis_envoye', 'Devis envoyé'], ['en_cours', 'En cours'], ['terminee', 'Terminées'], ['toutes', 'Toutes']].forEach(([k, l]) => { %><a class="<%= st === k ? 'on' : '' %>" href="?statut=<%= k %><%= mine ? '&moi=1' : '' %>"><%= t(l) %></a><% }) %>
+  <a style="margin-left:auto" class="<%= mine ? 'on' : '' %>" href="?statut=<%= st %><%= mine ? '' : '&moi=1' %>"><%= t('Assignées à moi') %></a>
+</div>
+<div class="card">
+  <% if (!rows.length) { %><div class="empty"><%= t('Aucune demande.') %></div><% } else { %>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= t('Référence') %></th><th><%= t('Client') %></th><th><%= t('Intitulé') %></th><th><%= t('Priorité') %></th><th><%= t('Statut') %></th><th><%= t('Expert') %></th><th><%= t('Mise à jour') %></th></tr></thead>
+    <tbody><% rows.forEach((x) => { %><tr class="link" data-href="/console/demandes/<%= x.id %>"><td class="ref"><%= x.ref %></td><td class="small"><%= x.org %></td><td><a href="/console/demandes/<%= x.id %>"><%= x.title %></a></td><td><%- badge('priority', x.priority) %></td><td><%- badge('request', x.status) %></td><td class="small"><%= x.assignee || '—' %></td><td class="small muted nowrap"><%= datetime(x.updated_at) %></td></tr><% }) %></tbody>
+  </table></div><% } %>
+</div>
+<%- include('../partials/app-end') %>

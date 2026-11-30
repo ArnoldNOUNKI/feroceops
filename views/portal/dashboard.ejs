@@ -1,0 +1,55 @@
+<%- include('../partials/app-start') %>
+<div class="topbar">
+  <div><h1><%= t('Bonjour {name}', { name: user.name.split(' ')[0] }) %></h1><div class="sub"><%= t('Voici l\'état de vos services chez {company}.', { company: COMPANY.name }) %></div></div>
+  <div class="actions"><a class="btn" href="/espace/tickets/nouveau"><%- include('../partials/icon', { n: 'lifebuoy' }) %><%= t('Ouvrir un ticket') %></a><a class="btn btn-primary" href="/espace/catalogue"><%- include('../partials/icon', { n: 'plus' }) %><%= t('Commander un service') %></a></div>
+</div>
+<% if (!user.totp_enabled) { %><div class="alert alert-info"><%- include('../partials/icon', { n: 'key' }) %> <%= t('Protégez votre compte : activez la double authentification.') %> <a href="/compte/securite"><%= t('Activer maintenant') %></a></div><% } %>
+<div class="grid g-4">
+  <div class="card stat"><a href="/espace/demandes?statut=ouvertes"><div class="n"><%= stats.requests %></div><div class="l"><%= t('Demandes en cours') %></div></a></div>
+  <div class="card stat"><a href="/espace/tickets"><div class="n"><%= stats.tickets %></div><div class="l"><%= t('Tickets ouverts') %></div></a></div>
+  <div class="card stat"><a href="/espace/devis"><div class="n"><%= stats.quotes %></div><div class="l"><%= t('Devis à valider') %></div></a></div>
+  <div class="card stat"><a href="/espace/factures"><div class="n" style="<%= stats.due.n ? 'color:var(--amber)' : '' %>"><%= stats.due.n ? money(stats.due.s, org.currency) : '0' %></div><div class="l"><%= t('Reste à payer') %></div></a></div>
+</div>
+<div class="grid g-2" style="margin-top:18px">
+  <div class="card">
+    <div class="card-head"><h2><%= t('Tickets ouverts') %></h2><a class="small" href="/espace/tickets"><%= t('Tout voir') %></a></div>
+    <% if (!openTickets.length) { %><div class="empty"><%- include('../partials/icon', { n: 'checkc' }) %><div><%= t('Aucun incident en cours.') %></div></div><% } else { %>
+    <table class="table"><tbody>
+      <% openTickets.forEach((x) => { %><tr class="link" data-href="/espace/tickets/<%= x.id %>"><td><div class="ref"><%= x.ref %></div><a href="/espace/tickets/<%= x.id %>"><%= x.subject %></a></td><td class="right"><%- badge('priority', x.priority) %> <%- badge('ticket', x.status) %></td></tr><% }) %>
+    </tbody></table><% } %>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2><%= t('Demandes en cours') %></h2><a class="small" href="/espace/demandes"><%= t('Tout voir') %></a></div>
+    <% if (!activeReq.length) { %><div class="empty"><div><%= t('Aucune demande en cours.') %></div><a href="/espace/catalogue"><%= t('Parcourir le catalogue') %></a></div><% } else { %>
+    <table class="table"><tbody>
+      <% activeReq.forEach((x) => { %><tr class="link" data-href="/espace/demandes/<%= x.id %>"><td><div class="ref"><%= x.ref %></div><a href="/espace/demandes/<%= x.id %>"><%= x.title %></a></td><td class="right"><%- badge('request', x.status) %></td></tr><% }) %>
+    </tbody></table><% } %>
+  </div>
+</div>
+<% if (pendingQuotes.length || unpaid.length) { %>
+<div class="grid g-2" style="margin-top:18px">
+  <div class="card">
+    <div class="card-head"><h2><%= t('Devis à valider') %></h2></div>
+    <% if (!pendingQuotes.length) { %><div class="empty"><%= t('Aucun devis en attente.') %></div><% } else { %>
+    <table class="table"><tbody><% pendingQuotes.forEach((q) => { %><tr class="link" data-href="/espace/devis/<%= q.id %>"><td><div class="ref"><%= q.ref %></div><%= q.title %></td><td class="right nowrap"><b><%= money(q.total_cents, q.currency) %></b><br><span class="small muted"><%= t('jusqu\'au') %> <%= date(q.valid_until) %></span></td></tr><% }) %></tbody></table><% } %>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2><%= t('Factures à régler') %></h2></div>
+    <% if (!unpaid.length) { %><div class="empty"><%= t('Tout est réglé. Merci !') %></div><% } else { %>
+    <table class="table"><tbody><% unpaid.forEach((i) => { %><tr class="link" data-href="/espace/factures/<%= i.id %>"><td><div class="ref"><%= i.ref %></div><%= i.title %></td><td class="right nowrap"><b><%= money(i.total_cents, i.currency) %></b><br><span class="small <%= i.due_date && new Date(i.due_date) < new Date() ? '' : 'muted' %>" style="<%= i.due_date && new Date(i.due_date) < new Date() ? 'color:var(--red)' : '' %>"><%= t('échéance') %> <%= date(i.due_date) %></span></td></tr><% }) %></tbody></table><% } %>
+  </div>
+</div>
+<% } %>
+<div class="grid g-2" style="margin-top:18px">
+  <div class="card card-pad">
+    <h2 style="font-size:15px"><%- include('../partials/icon', { n: 'box' }) %> <%= t('Contrats & parc') %></h2>
+    <p class="muted small" style="margin-bottom:12px"><%= t('{n} contrat(s) actif(s) · {a} équipement(s) suivi(s)', { n: stats.contracts.n, a: stats.assets.n }) %><% if (stats.assets.bad) { %> · <span style="color:var(--amber)"><%= t('{n} à surveiller', { n: stats.assets.bad }) %></span><% } %></p>
+    <a class="btn btn-sm" href="/espace/parc"><%= t('Voir le détail') %></a>
+  </div>
+  <div class="card card-pad">
+    <h2 style="font-size:15px"><%- include('../partials/icon', { n: 'folder' }) %> <%= t('Coffre de documents') %></h2>
+    <p class="muted small" style="margin-bottom:12px"><%= t('Déposez contrats, schémas et accès : chaque fichier est chiffré avant stockage.') %></p>
+    <a class="btn btn-sm" href="/espace/documents"><%= t('Ouvrir le coffre') %></a>
+  </div>
+</div>
+<%- include('../partials/app-end') %>

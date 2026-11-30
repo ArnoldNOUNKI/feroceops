@@ -1,0 +1,32 @@
+<%- include('../partials/app-start') %>
+<div class="topbar">
+  <div><div class="crumbs"><a href="/espace/devis"><%= t('Devis') %></a> / <span class="mono"><%= q.ref %></span></div><h1><%= q.title %></h1><div class="status-line" style="margin-top:8px"><%- badge('quote', q.status) %><% if (q.req_ref) { %> <a class="small" href="/espace/demandes/<%= q.request_id %>"><%= t('Demande') %> <%= q.req_ref %></a><% } %></div></div>
+  <div class="actions"><button class="btn btn-sm" data-print><%- include('../partials/icon', { n: 'printer' }) %><%= t('Imprimer / PDF') %></button></div>
+</div>
+<div class="grid g-main">
+  <%- include('../partials/docsheet', { d: q, items, kind: 'devis', clientOrg: org }) %>
+  <aside class="no-print">
+    <% if (q.status === 'envoye') { %>
+      <div class="card card-pad">
+        <h3><%= t('Votre décision') %></h3>
+        <% if (user.org_role === 'owner') { %>
+          <form method="post" action="/espace/devis/<%= q.id %>/decision">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <label class="check" style="margin-bottom:14px"><input type="checkbox" name="bon_pour_accord" value="1"> <span><%= t('Bon pour accord. J\'accepte ce devis et les conditions générales.') %></span></label>
+            <div class="field"><label for="comment"><%= t('Commentaire (facultatif)') %></label><textarea id="comment" name="comment" rows="3" style="min-height:70px"></textarea></div>
+            <button class="btn btn-primary btn-block" name="decision" value="accepter"><%- include('../partials/icon', { n: 'check' }) %><%= t('Accepter le devis') %></button>
+            <button class="btn btn-block btn-danger" style="margin-top:8px" name="decision" value="refuser" formnovalidate><%= t('Refuser') %></button>
+          </form>
+          <p class="hint" style="margin-top:12px"><%= t('L\'acceptation est horodatée et enregistrée avec votre adresse IP. Elle génère la facture correspondante.') %></p>
+        <% } else { %>
+          <p class="small muted"><%= t('Seul le responsable du compte peut valider un devis. Transmettez-lui ce lien.') %></p>
+        <% } %>
+      </div>
+    <% } else if (q.status === 'accepte') { %>
+      <div class="card card-pad"><p class="small"><%- include('../partials/icon', { n: 'checkc' }) %> <%= t('Accepté par {name} le {date}.', { name: q.decider || '—', date: datetime(q.decided_at) }) %></p><% if (inv) { %><a class="btn btn-primary btn-block" href="/espace/factures/<%= inv.id %>"><%= t('Voir la facture') %> <%= inv.ref %></a><% } %></div>
+    <% } else if (q.status === 'refuse') { %>
+      <div class="card card-pad"><p class="small"><%= t('Refusé le {date}. Nous pouvons l\'ajuster : écrivez-nous depuis la demande.', { date: datetime(q.decided_at) }) %></p></div>
+    <% } %>
+  </aside>
+</div>
+<%- include('../partials/app-end') %>

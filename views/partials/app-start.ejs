@@ -1,0 +1,60 @@
+<% const C = typeof counts !== 'undefined' ? counts : {}; const A = (typeof layoutArea !== 'undefined' && layoutArea) || (typeof area !== 'undefined' ? area : 'portal'); %>
+<%- include('head', { area: A }) %>
+<body>
+<div class="app-mobile-bar">
+  <a class="logo" href="<%= A === 'console' ? '/console' : '/espace' %>">Feroce<span style="color:#ff8a57">Ops</span></a>
+  <button data-toggle-nav aria-label="Menu"><%- include('icon', { n: 'menu' }) %></button>
+</div>
+<div class="app">
+  <aside class="side">
+    <a class="logo" href="<%= A === 'console' ? '/console' : '/espace' %>"><span class="mark">F</span><span>Feroce<span style="color:#ff8a57">Ops</span></span></a>
+    <% const on = (p, exact) => (exact ? path === p || path === p + '/' : path === p || path.startsWith(p + '/')) ? 'on' : ''; %>
+    <% if (A === 'console') { %>
+      <div class="area"><b><%= t('Console équipe') %></b><%= user.role === 'admin' ? t('Administrateur') : t('Technicien') %></div>
+      <nav>
+        <a class="<%= on('/console', true) %>" href="/console"><%- include('icon', { n: 'home' }) %><%= t('Pilotage') %></a>
+        <div class="grp"><%= t('Opérations') %></div>
+        <a class="<%= on('/console/demandes') %>" href="/console/demandes"><%- include('icon', { n: 'inbox' }) %><%= t('Demandes') %><% if (C.requests) { %><span class="cnt"><%= C.requests %></span><% } %></a>
+        <a class="<%= on('/console/tickets') %>" href="/console/tickets"><%- include('icon', { n: 'ticket' }) %><%= t('Tickets') %><% if (C.tickets) { %><span class="cnt"><%= C.tickets %></span><% } %></a>
+        <a class="<%= on('/console/clients') %>" href="/console/clients"><%- include('icon', { n: 'users' }) %><%= t('Clients') %></a>
+        <div class="grp"><%= t('Commercial') %></div>
+        <a class="<%= on('/console/prospects') %>" href="/console/prospects"><%- include('icon', { n: 'target' }) %><%= t('Prospects') %><% if (C.leads) { %><span class="cnt"><%= C.leads %></span><% } %></a>
+        <a class="<%= on('/console/devis') %>" href="/console/devis"><%- include('icon', { n: 'file' }) %><%= t('Devis') %></a>
+        <a class="<%= on('/console/factures') %>" href="/console/factures"><%- include('icon', { n: 'invoice' }) %><%= t('Factures') %></a>
+        <% if (user.role === 'admin') { %>
+          <div class="grp"><%= t('Administration') %></div>
+          <a class="<%= on('/console/catalogue') %>" href="/console/catalogue"><%- include('icon', { n: 'list' }) %><%= t('Catalogue') %></a>
+          <a class="<%= on('/console/equipe') %>" href="/console/equipe"><%- include('icon', { n: 'key' }) %><%= t('Équipe') %></a>
+          <a class="<%= on('/console/journal') %>" href="/console/journal"><%- include('icon', { n: 'activity' }) %><%= t('Journal d\'audit') %></a>
+        <% } %>
+        <div class="grp"><%= t('Compte') %></div>
+        <a class="<%= on('/compte/securite') %>" href="/compte/securite"><%- include('icon', { n: 'lock' }) %><%= t('Sécurité') %></a>
+      </nav>
+    <% } else { %>
+      <div class="area"><b><%= typeof org !== 'undefined' && org ? org.name : '' %></b><%= t('Espace client') %></div>
+      <nav>
+        <a class="<%= on('/espace', true) %>" href="/espace"><%- include('icon', { n: 'home' }) %><%= t('Tableau de bord') %></a>
+        <a class="<%= on('/espace/catalogue') %>" href="/espace/catalogue"><%- include('icon', { n: 'plus' }) %><%= t('Commander un service') %></a>
+        <div class="grp"><%= t('Suivi') %></div>
+        <a class="<%= on('/espace/demandes') %>" href="/espace/demandes"><%- include('icon', { n: 'inbox' }) %><%= t('Mes demandes') %></a>
+        <a class="<%= on('/espace/tickets') %>" href="/espace/tickets"><%- include('icon', { n: 'lifebuoy' }) %><%= t('Assistance') %></a>
+        <a class="<%= on('/espace/parc') %>" href="/espace/parc"><%- include('icon', { n: 'box' }) %><%= t('Contrats & parc') %></a>
+        <div class="grp"><%= t('Administratif') %></div>
+        <a class="<%= on('/espace/devis') %>" href="/espace/devis"><%- include('icon', { n: 'file' }) %><%= t('Devis') %></a>
+        <a class="<%= on('/espace/factures') %>" href="/espace/factures"><%- include('icon', { n: 'invoice' }) %><%= t('Factures') %></a>
+        <a class="<%= on('/espace/documents') %>" href="/espace/documents"><%- include('icon', { n: 'folder' }) %><%= t('Documents') %></a>
+        <div class="grp"><%= t('Compte') %></div>
+        <a class="<%= on('/espace/equipe') %>" href="/espace/equipe"><%- include('icon', { n: 'users' }) %><%= t('Mon organisation') %></a>
+        <a class="<%= on('/compte/securite') %>" href="/compte/securite"><%- include('icon', { n: 'lock' }) %><%= t('Sécurité') %></a>
+      </nav>
+    <% } %>
+    <div class="me">
+      <b><%= user.name %></b><span class="faint"><%= user.email %></span>
+      <div class="links">
+        <form class="inline-form" method="post" action="/langue"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="back" value="<%= path %>"><button name="lang" value="<%= lang === 'en' ? 'fr' : 'en' %>"><%= lang === 'en' ? 'Français' : 'English' %></button></form>
+        <form class="inline-form" method="post" action="/deconnexion"><input type="hidden" name="_csrf" value="<%= csrf %>"><button><%= t('Déconnexion') %></button></form>
+      </div>
+    </div>
+  </aside>
+  <main class="main">
+    <% if (flash) { %><div class="alert alert-<%= flash.kind %>"><%= flash.text %></div><% } %>

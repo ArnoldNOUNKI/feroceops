@@ -1,0 +1,89 @@
+<%- include('../partials/app-start') %>
+<div class="topbar">
+  <div><div class="crumbs"><a href="/console/clients"><%= t('Clients') %></a></div><h1><%= o.name %></h1><div class="sub"><%= (COUNTRIES.find((c) => c[0] === o.country) || [0, o.country])[1] %> · <%= o.currency %> · <%= t('client depuis le') %> <%= date(o.created_at) %></div></div>
+  <div class="actions"><a class="btn" href="/console/factures/nouvelle?client=<%= o.id %>"><%= t('Facturer') %></a><a class="btn btn-primary" href="/console/devis/nouveau?client=<%= o.id %>"><%= t('Nouveau devis') %></a></div>
+</div>
+<div class="grid g-main">
+  <div>
+    <div class="card" id="contrats">
+      <div class="card-head"><h2><%= t('Contrats') %></h2></div>
+      <% if (contracts.length) { %><div class="table-wrap"><table class="table"><tbody><% contracts.forEach((c) => { %>
+        <tr><td><b><%= c.label %></b><div class="small muted"><%= c.sla %></div></td><td class="nowrap"><%= money(c.monthly_cents, c.currency) %> <span class="small muted"><%= t('/ mois') %></span></td><td class="small muted"><%= date(c.start_date) %></td>
+          <td class="right"><form class="inline-form" method="post" action="/console/contrats/<%= c.id %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><select name="status" style="height:30px;width:auto;font-size:13px" data-autosubmit><% Object.entries(STATUS.contract).forEach(([k, v]) => { %><option value="<%= k %>" <%= c.status === k ? 'selected' : '' %>><%= t(v[0]) %></option><% }) %></select> <button class="btn btn-sm"><%= t('OK') %></button></form></td></tr>
+      <% }) %></tbody></table></div><% } %>
+      <form class="reply" method="post" action="/console/clients/<%= o.id %>/contrats">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="row-3 row">
+          <div class="field"><select name="service_id"><option value=""><%= t('Service du catalogue…') %></option><% services.filter((s) => ['mois', 'poste', 'serveur'].includes(s.unit)).forEach((s) => { %><option value="<%= s.id %>"><%= s.name_fr %></option><% }) %></select></div>
+          <div class="field"><input type="text" name="label" placeholder="<%= t('Libellé (ex. Infogérance 12 postes)') %>"></div>
+          <div class="field"><input type="text" name="monthly" placeholder="<%= t('Mensualité HT en {cur}', { cur: o.currency }) %>" inputmode="decimal" required></div>
+        </div>
+        <div class="row-3 row"><div class="field"><input type="text" name="sla" placeholder="<%= t('Engagement de service') %>"></div><div class="field"><input type="date" name="start_date"></div><div class="field"><button class="btn btn-primary btn-block"><%= t('Ajouter le contrat') %></button></div></div>
+      </form>
+    </div>
+    <div class="card" id="parc">
+      <div class="card-head"><h2><%= t('Parc') %></h2><span class="small muted"><%= assets.length %></span></div>
+      <% if (assets.length) { %><div class="table-wrap"><table class="table"><tbody><% assets.forEach((a) => { %>
+        <tr><td><b><%= a.name %></b><div class="small muted"><%= t(ASSET_KINDS[a.kind] || a.kind) %> · <span class="mono"><%= a.address %></span> <%= a.os %></div></td>
+          <td class="right"><form class="inline-form" method="post" action="/console/parc/<%= a.id %>"><input type="hidden" name="_csrf" value="<%= csrf %>">
+            <select name="status" style="height:30px;width:auto;font-size:13px"><% Object.entries(STATUS.asset).forEach(([k, v]) => { %><option value="<%= k %>" <%= a.status === k ? 'selected' : '' %>><%= t(v[0]) %></option><% }) %></select>
+            <label class="check" style="display:inline-flex;margin:0 6px"><input type="checkbox" name="managed" value="1" <%= a.managed ? 'checked' : '' %>> <%= t('Géré') %></label>
+            <button class="btn btn-sm"><%= t('OK') %></button></form></td></tr>
+      <% }) %></tbody></table></div><% } %>
+      <form class="reply" method="post" action="/console/clients/<%= o.id %>/parc">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="row-3 row">
+          <div class="field"><input type="text" name="name" placeholder="<%= t('Nom') %>" required></div>
+          <div class="field"><select name="kind"><% Object.entries(ASSET_KINDS).forEach(([k, l]) => { %><option value="<%= k %>"><%= t(l) %></option><% }) %></select></div>
+          <div class="field"><input type="text" name="address" placeholder="<%= t('IP / URL') %>"></div>
+        </div>
+        <div class="row-3 row"><div class="field"><input type="text" name="os" placeholder="<%= t('Système') %>"></div><div class="field"><input type="text" name="location" placeholder="<%= t('Emplacement') %>"></div><div class="field"><button class="btn btn-primary btn-block"><%= t('Ajouter') %></button></div></div>
+      </form>
+    </div>
+    <div class="card" id="documents">
+      <div class="card-head"><h2><%= t('Documents') %></h2></div>
+      <% if (docs.length) { %><div class="table-wrap"><table class="table"><tbody><% docs.forEach((d) => { %>
+        <tr><td><a href="/console/documents/<%= d.id %>"><%- include('../partials/icon', { n: 'file' }) %> <%= d.name %></a><% if (d.staff_only) { %> <span class="badge b-amber"><%= t('Interne') %></span><% } %></td><td class="small"><%= d.folder %></td><td class="small muted"><%= fileSize(d.size) %></td><td class="small"><%= d.uploader || '—' %></td><td class="small muted nowrap"><%= date(d.created_at) %></td></tr>
+      <% }) %></tbody></table></div><% } %>
+      <form class="reply" method="post" action="/console/clients/<%= o.id %>/documents" enctype="multipart/form-data" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <input type="file" name="files" multiple required style="flex:1">
+        <select name="folder" style="width:auto"><option value="rapports"><%= t('Rapports') %></option><option value="contrats"><%= t('Contrats') %></option><option value="acces"><%= t('Accès & identifiants') %></option><option value="general"><%= t('Général') %></option></select>
+        <label class="check" style="margin:0"><input type="checkbox" name="staff_only" value="1"> <%= t('Interne') %></label>
+        <button class="btn btn-primary btn-sm"><%= t('Déposer') %></button>
+      </form>
+    </div>
+    <div class="grid g-3" style="margin-top:18px">
+      <div class="card"><div class="card-head"><h3><%= t('Demandes') %></h3></div><table class="table"><tbody><% requests.forEach((x) => { %><tr class="link" data-href="/console/demandes/<%= x.id %>"><td class="small"><a href="/console/demandes/<%= x.id %>"><%= x.title %></a><br><%- badge('request', x.status) %></td></tr><% }) %></tbody></table></div>
+      <div class="card"><div class="card-head"><h3><%= t('Tickets') %></h3></div><table class="table"><tbody><% tickets.forEach((x) => { %><tr class="link" data-href="/console/tickets/<%= x.id %>"><td class="small"><a href="/console/tickets/<%= x.id %>"><%= x.subject %></a><br><%- badge('ticket', x.status) %></td></tr><% }) %></tbody></table></div>
+      <div class="card"><div class="card-head"><h3><%= t('Factures') %></h3></div><table class="table"><tbody><% invoices.forEach((x) => { %><tr class="link" data-href="/console/factures/<%= x.id %>"><td class="small"><a href="/console/factures/<%= x.id %>"><%= x.ref %></a> · <%= money(x.total_cents, x.currency) %><br><%- badge('invoice', x.status) %></td></tr><% }) %></tbody></table></div>
+    </div>
+  </div>
+  <aside>
+    <div class="card card-pad">
+      <h3><%= t('Fiche') %></h3>
+      <form method="post" action="/console/clients/<%= o.id %>">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="field"><label><%= t('Raison sociale') %></label><input type="text" name="name" value="<%= o.name %>"></div>
+        <div class="row"><div class="field"><label><%= t('Pays') %></label><select name="country"><% COUNTRIES.forEach(([c, n]) => { %><option value="<%= c %>" <%= o.country === c ? 'selected' : '' %>><%= n %></option><% }) %></select></div>
+          <div class="field"><label><%= t('Devise') %></label><select name="currency"><% ['EUR', 'XAF', 'XOF'].forEach((c) => { %><option <%= o.currency === c ? 'selected' : '' %>><%= c %></option><% }) %></select></div></div>
+        <div class="field"><label><%= t('Adresse') %></label><textarea name="address" rows="2" style="min-height:56px"><%= o.address %></textarea></div>
+        <div class="row"><div class="field"><label><%= t('N° fiscal') %></label><input type="text" name="tax_id" value="<%= o.tax_id %>"></div><div class="field"><label><%= t('Téléphone') %></label><input type="tel" name="phone" value="<%= o.phone %>"></div></div>
+        <div class="field"><label><%= t('Notes internes') %></label><textarea name="notes" rows="4" style="min-height:80px"><%= o.notes %></textarea></div>
+        <button class="btn btn-block"><%= t('Enregistrer') %></button>
+      </form>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3><%= t('Utilisateurs') %></h3></div>
+      <table class="table"><tbody><% members.forEach((m) => { %><tr style="<%= m.active ? '' : 'opacity:.5' %>"><td class="small"><b><%= m.name %></b> <% if (m.org_role === 'owner') { %><span class="badge b-violet"><%= t('Resp.') %></span><% } %><br><a href="mailto:<%= m.email %>"><%= m.email %></a><% if (m.phone) { %> · <%= m.phone %><% } %><br><span class="faint"><%= m.totp_enabled ? '2FA ✓' : '2FA —' %> · <%= m.last_login ? datetime(m.last_login) : t('jamais connecté') %></span></td></tr><% }) %></tbody></table>
+      <form class="reply" method="post" action="/console/clients/<%= o.id %>/contacts">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="field"><input type="text" name="name" placeholder="<%= t('Nom') %>" required></div>
+        <div class="field"><input type="email" name="email" placeholder="<%= t('E-mail') %>" required></div>
+        <div class="field"><select name="org_role"><option value="member"><%= t('Collaborateur') %></option><option value="owner"><%= t('Responsable') %></option></select></div>
+        <button class="btn btn-sm btn-block"><%= t('Inviter') %></button>
+      </form>
+    </div>
+  </aside>
+</div>
+<%- include('../partials/app-end') %>

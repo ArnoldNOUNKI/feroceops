@@ -1,0 +1,27 @@
+<%- include('../partials/app-start') %>
+<div class="topbar">
+  <div><div class="crumbs"><a href="/console/factures"><%= t('Factures') %></a> / <a href="/console/clients/<%= inv.org_id %>"><%= inv.org %></a></div><h1><%= inv.title %></h1><div class="status-line" style="margin-top:8px"><%- badge('invoice', inv.status) %><% if (inv.paid_at) { %> <span class="small muted"><%= datetime(inv.paid_at) %> · <%= inv.payment_method %> · <span class="mono"><%= inv.payment_ref %></span></span><% } %></div></div>
+  <div class="actions"><button class="btn btn-sm" data-print><%- include('../partials/icon', { n: 'printer' }) %><%= t('Imprimer') %></button></div>
+</div>
+<div class="grid g-main">
+  <%- include('../partials/docsheet', { d: inv, items, kind: 'facture', clientOrg: { name: inv.org, address: inv.org_address, tax_id: inv.org_tax } }) %>
+  <aside class="no-print">
+    <% if (inv.status === 'a_payer') { %>
+    <div class="card card-pad">
+      <h3><%= t('Enregistrer un paiement reçu') %></h3>
+      <form method="post" action="/console/factures/<%= inv.id %>/encaisser" data-confirm="<%= t('Confirmer l\'encaissement de cette facture ?') %>">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="field"><label><%= t('Moyen') %></label><select name="method"><option value="virement"><%= t('Virement') %></option><option value="mobile money">Mobile Money</option><option value="especes"><%= t('Espèces') %></option><option value="cheque"><%= t('Chèque') %></option><option value="carte"><%= t('Carte (terminal)') %></option></select></div>
+        <div class="field"><label><%= t('Référence de l\'opération') %></label><input type="text" name="ref" maxlength="80"></div>
+        <button class="btn btn-primary btn-block"><%= t('Marquer payée') %></button>
+      </form>
+      <% if (user.role === 'admin') { %><form method="post" action="/console/factures/<%= inv.id %>/annuler" style="margin-top:10px" data-confirm="<%= t('Annuler cette facture ?') %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-danger btn-block btn-sm"><%= t('Annuler la facture') %></button></form><% } %>
+    </div>
+    <% } %>
+    <% if (payments.length) { %>
+    <div class="card"><div class="card-head"><h3><%= t('Tentatives de paiement en ligne') %></h3></div>
+      <table class="table"><tbody><% payments.forEach((p) => { %><tr><td class="small"><%= p.provider %><div class="mono faint" style="font-size:11px"><%= p.provider_ref.slice(0, 24) %></div></td><td class="small"><span class="badge <%= p.status === 'paid' ? 'b-green' : p.status === 'failed' ? 'b-red' : 'b-gray' %>"><%= p.status %></span></td><td class="small muted"><%= datetime(p.created_at) %></td></tr><% }) %></tbody></table></div>
+    <% } %>
+  </aside>
+</div>
+<%- include('../partials/app-end') %>
