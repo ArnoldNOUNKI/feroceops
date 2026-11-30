@@ -10,7 +10,7 @@ const mail = require('../mail');
 const pay = require('../pay');
 const money = require('../money');
 const { CATEGORIES, CATEGORY, UNITS } = require('../catalog');
-const { PUBLIC_URL } = require('../config');
+const { PUBLIC_URL, CLIENT_URL, ADMIN_URL } = require('../config');
 const R = require('../remote');
 
 const r = express.Router();
@@ -79,7 +79,7 @@ r.post('/demandes/:id', (req, res) => {
   if (status !== rq.status) {
     audit(req, 'demande.statut', `${rq.ref} : ${rq.status} → ${status}`, rq.org_id);
     const u = one('SELECT email,name,lang FROM users WHERE id=?', rq.user_id);
-    if (u) mail.send(u.email, `Votre demande ${rq.ref} : ${res.locals.t(W.STATUS.request[status][0])}`, [rq.title], { label: 'Suivre ma demande', url: `${PUBLIC_URL}/espace/demandes/${rq.id}` });
+    if (u) mail.send(u.email, `Votre demande ${rq.ref} : ${res.locals.t(W.STATUS.request[status][0])}`, [rq.title], { label: 'Suivre ma demande', url: `${CLIENT_URL}/espace/demandes/${rq.id}` });
   }
   W.flash(res, 'ok', res.locals.t('Demande mise à jour.'));
   res.redirect(`/console/demandes/${rq.id}`);
@@ -93,7 +93,7 @@ r.post('/demandes/:id/messages', F.accept('files'), W.requireCsrfAfterUpload, (r
   T.addMessage('request', rq.id, req.user.id, body || res.locals.t('Pièce jointe'), F.saveFiles(req.files, { orgId: rq.org_id, userId: req.user.id, folder: 'demandes', staffOnly: internal }), internal);
   if (!rq.assignee_id) run('UPDATE requests SET assignee_id=? WHERE id=?', req.user.id, rq.id);
   if (rq.status === 'nouvelle' && !internal) run("UPDATE requests SET status='en_etude' WHERE id=?", rq.id);
-  if (!internal) { const u = one('SELECT email FROM users WHERE id=?', rq.user_id); if (u) mail.send(u.email, `Nouveau message sur votre demande ${rq.ref}`, [body], { label: 'Lire et répondre', url: `${PUBLIC_URL}/espace/demandes/${rq.id}` }); }
+  if (!internal) { const u = one('SELECT email FROM users WHERE id=?', rq.user_id); if (u) mail.send(u.email, `Nouveau message sur votre demande ${rq.ref}`, [body], { label: 'Lire et répondre', url: `${CLIENT_URL}/espace/demandes/${rq.id}` }); }
   res.redirect(`/console/demandes/${rq.id}#fin`);
 });
 
@@ -123,7 +123,7 @@ r.post('/tickets/:id', (req, res) => {
   if (status !== tk.status) {
     audit(req, 'ticket.statut', `${tk.ref} : ${tk.status} → ${status}`, tk.org_id);
     const u = one('SELECT email FROM users WHERE id=?', tk.user_id);
-    if (u && ['resolu', 'en_attente'].includes(status)) mail.send(u.email, `Ticket ${tk.ref} : ${res.locals.t(W.STATUS.ticket[status][0])}`, [tk.subject], { label: 'Voir le ticket', url: `${PUBLIC_URL}/espace/tickets/${tk.id}` });
+    if (u && ['resolu', 'en_attente'].includes(status)) mail.send(u.email, `Ticket ${tk.ref} : ${res.locals.t(W.STATUS.ticket[status][0])}`, [tk.subject], { label: 'Voir le ticket', url: `${CLIENT_URL}/espace/tickets/${tk.id}` });
   }
   W.flash(res, 'ok', res.locals.t('Ticket mis à jour.'));
   res.redirect(`/console/tickets/${tk.id}`);
@@ -137,7 +137,7 @@ r.post('/tickets/:id/messages', F.accept('files'), W.requireCsrfAfterUpload, (re
   T.addMessage('ticket', tk.id, req.user.id, body || res.locals.t('Pièce jointe'), F.saveFiles(req.files, { orgId: tk.org_id, userId: req.user.id, folder: 'tickets', staffOnly: internal }), internal);
   const next = internal ? tk.status : (W.STATUS.ticket[req.body.then] ? req.body.then : (tk.status === 'ouvert' ? 'en_cours' : tk.status));
   run("UPDATE tickets SET status=?, assignee_id=COALESCE(assignee_id, ?) WHERE id=?", next, req.user.id, tk.id);
-  if (!internal) { const u = one('SELECT email FROM users WHERE id=?', tk.user_id); if (u) mail.send(u.email, `Réponse à votre ticket ${tk.ref}`, [body], { label: 'Répondre', url: `${PUBLIC_URL}/espace/tickets/${tk.id}` }); }
+  if (!internal) { const u = one('SELECT email FROM users WHERE id=?', tk.user_id); if (u) mail.send(u.email, `Réponse à votre ticket ${tk.ref}`, [body], { label: 'Répondre', url: `${CLIENT_URL}/espace/tickets/${tk.id}` }); }
   res.redirect(`/console/tickets/${tk.id}#fin`);
 });
 
@@ -193,7 +193,7 @@ function sendQuote(req, res, id) {
   if (!q.total_cents) { W.flash(res, 'err', res.locals.t('Ajoutez au moins une ligne avec un montant avant d\'envoyer.')); return res.redirect(`/console/devis/${id}?modifier=1`); }
   run("UPDATE quotes SET status='envoye' WHERE id=?", id);
   if (q.request_id) run("UPDATE requests SET status='devis_envoye', updated_at=datetime('now') WHERE id=?", q.request_id);
-  ownersOf(q.org_id).forEach((u) => mail.send(u.email, `Nouveau devis ${q.ref}`, [`Bonjour ${u.name},`, `Votre devis « ${q.title} » est disponible : ${money.format(q.total_cents, q.currency)} TTC. Vous pouvez le consulter et le valider en ligne.`], { label: 'Consulter le devis', url: `${PUBLIC_URL}/espace/devis/${id}` }));
+  ownersOf(q.org_id).forEach((u) => mail.send(u.email, `Nouveau devis ${q.ref}`, [`Bonjour ${u.name},`, `Votre devis « ${q.title} » est disponible : ${money.format(q.total_cents, q.currency)} TTC. Vous pouvez le consulter et le valider en ligne.`], { label: 'Consulter le devis', url: `${CLIENT_URL}/espace/devis/${id}` }));
   audit(req, 'devis.envoye', q.ref, q.org_id);
   W.flash(res, 'ok', res.locals.t('Devis envoyé au client.'));
   res.redirect(`/console/devis/${id}`);
@@ -226,7 +226,7 @@ r.post('/factures', (req, res) => {
   const ref = nextRef('FAC');
   const id = run('INSERT INTO invoices(ref,org_id,title,currency,items,tax_rate,total_cents,due_date) VALUES(?,?,?,?,?,?,?,?)', ref, o.id, clean(req.body.title, 200) || 'Facture', o.currency, JSON.stringify(tot.lines),
     Math.max(0, Math.min(50, Number(String(req.body.tax_rate).replace(',', '.')) || 0)), tot.total, clean(req.body.valid_until, 10) || null).lastInsertRowid;
-  ownersOf(o.id).forEach((u) => mail.send(u.email, `Nouvelle facture ${ref}`, [`Bonjour ${u.name},`, `Votre facture « ${clean(req.body.title, 200)} » de ${money.format(tot.total, o.currency)} est disponible et payable en ligne.`], { label: 'Voir et payer', url: `${PUBLIC_URL}/espace/factures/${id}` }));
+  ownersOf(o.id).forEach((u) => mail.send(u.email, `Nouvelle facture ${ref}`, [`Bonjour ${u.name},`, `Votre facture « ${clean(req.body.title, 200)} » de ${money.format(tot.total, o.currency)} est disponible et payable en ligne.`], { label: 'Voir et payer', url: `${CLIENT_URL}/espace/factures/${id}` }));
   audit(req, 'facture.emise', ref, o.id);
   W.flash(res, 'ok', res.locals.t('Facture {ref} émise et envoyée au client.', { ref }));
   res.redirect(`/console/factures/${id}`);
@@ -284,7 +284,7 @@ function invite(req, res, { email, name, orgId, role, orgRole, orgName }) {
   run("INSERT INTO users(email,name,password_hash,role,org_role,org_id,reset_hash,reset_expires) VALUES(?,?,?,?,?,?,?,datetime('now','+72 hours'))", email, name, S.hashPassword(S.token(24)), role, orgRole, orgId, S.sha256(raw));
   mail.send(email, role === 'client' ? `Votre espace client ${orgName}` : 'Votre accès à la console FeroceOps', [`Bonjour ${name},`,
     role === 'client' ? `Votre espace client a été ouvert. Choisissez votre mot de passe pour y accéder (lien valable 72 heures).` : `Un compte équipe a été créé pour vous. Choisissez votre mot de passe puis activez la double authentification (lien valable 72 heures).`],
-  { label: 'Activer mon accès', url: `${PUBLIC_URL}/reinitialisation/${raw}` });
+  { label: 'Activer mon accès', url: `${role === 'client' ? CLIENT_URL : ADMIN_URL}/reinitialisation/${raw}` });
 }
 r.get('/clients/:id', (req, res) => {
   const o = one('SELECT * FROM orgs WHERE id=?', Number(req.params.id));
@@ -360,7 +360,7 @@ r.post('/clients/:id/documents', F.accept('files'), W.requireCsrfAfterUpload, (r
   const folder = ['general', 'contrats', 'rapports', 'acces'].includes(req.body.folder) ? req.body.folder : 'rapports';
   const docs = F.saveFiles(req.files, { orgId: o.id, userId: req.user.id, folder, staffOnly: req.body.staff_only ? 1 : 0 });
   docs.forEach((d) => audit(req, 'document.depose', d.name, o.id));
-  if (docs.length && !req.body.staff_only) ownersOf(o.id).forEach((u) => mail.send(u.email, 'Nouveau document disponible', [`${docs.map((d) => d.name).join(', ')}`], { label: 'Ouvrir mes documents', url: `${PUBLIC_URL}/espace/documents` }));
+  if (docs.length && !req.body.staff_only) ownersOf(o.id).forEach((u) => mail.send(u.email, 'Nouveau document disponible', [`${docs.map((d) => d.name).join(', ')}`], { label: 'Ouvrir mes documents', url: `${CLIENT_URL}/espace/documents` }));
   res.redirect(`/console/clients/${o.id}#documents`);
 });
 r.get('/documents/:id', (req, res) => {
@@ -399,7 +399,7 @@ r.post('/prises-en-main/:id/prendre', (req, res) => {
     run("UPDATE remote_sessions SET status='en_cours', tech_id=?, started_at=datetime('now') WHERE id=?", req.user.id, sess.id);
     audit(req, 'prise_en_main.demarree', sess.ref, sess.org_id);
     const u = one('SELECT email, name FROM users WHERE id=?', sess.user_id);
-    if (u) mail.send(u.email, `Un technicien se connecte à votre appareil (${sess.ref})`, [`${req.user.name} va se connecter dans un instant. Acceptez la connexion dans RustDesk.`, 'Vous pouvez retirer votre autorisation à tout moment depuis votre espace ou en fermant RustDesk.'], { label: 'Suivre la session', url: `${PUBLIC_URL}/espace/prise-en-main` });
+    if (u) mail.send(u.email, `Un technicien se connecte à votre appareil (${sess.ref})`, [`${req.user.name} va se connecter dans un instant. Acceptez la connexion dans RustDesk.`, 'Vous pouvez retirer votre autorisation à tout moment depuis votre espace ou en fermant RustDesk.'], { label: 'Suivre la session', url: `${CLIENT_URL}/espace/prise-en-main` });
   }
   revealCreds(req, res, sess);
 });
@@ -412,7 +412,7 @@ r.post('/prises-en-main/:id/terminer', (req, res) => {
   if (sess.ticket_id) T.addMessage('ticket', sess.ticket_id, req.user.id, `${res.locals.t('Compte rendu de la prise en main')} ${sess.ref} :\n${summary}`);
   audit(req, 'prise_en_main.terminee', sess.ref, sess.org_id);
   const u = one('SELECT email FROM users WHERE id=?', sess.user_id);
-  if (u) mail.send(u.email, `Prise en main ${sess.ref} terminée`, [summary, 'Par sécurité, fermez RustDesk : un nouveau mot de passe sera généré à la prochaine ouverture.'], { label: 'Mon espace', url: `${PUBLIC_URL}/espace/prise-en-main` });
+  if (u) mail.send(u.email, `Prise en main ${sess.ref} terminée`, [summary, 'Par sécurité, fermez RustDesk : un nouveau mot de passe sera généré à la prochaine ouverture.'], { label: 'Mon espace', url: `${CLIENT_URL}/espace/prise-en-main` });
   W.flash(res, 'ok', res.locals.t('Session close. Les identifiants ont été effacés.'));
   res.redirect('/console/prises-en-main');
 });

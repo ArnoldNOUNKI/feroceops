@@ -2,7 +2,7 @@
 /* Prise en main à distance : s'appuie sur un serveur RustDesk auto-hébergé (REMOTE_HOST, REMOTE_KEY).
    La plateforme fournit des lanceurs préconfigurés par système, recueille le consentement du client,
    conserve l'identifiant et le mot de passe temporaire chiffrés le temps de la session, puis les efface. */
-const { PUBLIC_URL } = require('./config');
+const { PUBLIC_URL, CLIENT_URL } = require('./config');
 
 const HOST = (process.env.REMOTE_HOST || '').trim();
 const KEY = (process.env.REMOTE_KEY || '').trim();
@@ -45,7 +45,7 @@ if ($sig.Status -ne 'Valid') { Write-Warning "Signature du fichier : $($sig.Stat
 ${KEY.includes('/') ? `& $exe --config '${configString()}'\nStart-Sleep -Seconds 2\n` : ''}Start-Process $exe
 Write-Host ''
 Write-Host 'RustDesk est ouvert. Recopiez l''ID et le mot de passe affichés dans votre espace FeroceOps :'
-Write-Host '${PUBLIC_URL}/espace/prise-en-main'
+Write-Host '${CLIENT_URL}/espace/prise-en-main'
 `;
 }
 
@@ -68,7 +68,7 @@ open -a RustDesk
 echo
 echo "Autorisez RustDesk dans Réglages Système > Confidentialité et sécurité :"
 echo "  - Enregistrement de l'écran   - Accessibilité"
-echo "Puis recopiez l'ID et le mot de passe affichés dans ${PUBLIC_URL}/espace/prise-en-main"
+echo "Puis recopiez l'ID et le mot de passe affichés dans ${CLIENT_URL}/espace/prise-en-main"
 `;
 }
 
@@ -97,7 +97,7 @@ rustdesk --config "$CFG" || true
 [ -n "\${SUDO_USER:-}" ] && sudo -u "$SUDO_USER" rustdesk --config "$CFG" || true
 echo
 echo "RustDesk est installé et relié au serveur FeroceOps. Ouvrez-le depuis le menu des applications,"
-echo "puis recopiez l'ID et le mot de passe affichés dans ${PUBLIC_URL}/espace/prise-en-main"
+echo "puis recopiez l'ID et le mot de passe affichés dans ${CLIENT_URL}/espace/prise-en-main"
 `;
 }
 

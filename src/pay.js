@@ -5,7 +5,7 @@
    - Virement : coordonnées bancaires affichées (COMPANY_BANK) ; l'équipe valide le paiement à réception.
    Une facture n'est marquée payée qu'après confirmation vérifiée côté serveur (webhook signé ou vérification CinetPay). */
 const crypto = require('crypto');
-const { PUBLIC_URL } = require('./config');
+const { PUBLIC_URL, CLIENT_URL } = require('./config');
 const { one, run, audit } = require('./db');
 
 const stripeOn = () => !!process.env.STRIPE_SECRET_KEY;
@@ -25,8 +25,8 @@ async function stripeCheckout(inv, user) {
     customer_email: user.email,
     client_reference_id: String(inv.id),
     'metadata[invoice_id]': String(inv.id),
-    success_url: `${PUBLIC_URL}/espace/factures/${inv.id}?paiement=ok`,
-    cancel_url: `${PUBLIC_URL}/espace/factures/${inv.id}?paiement=annule`,
+    success_url: `${CLIENT_URL}/espace/factures/${inv.id}?paiement=ok`,
+    cancel_url: `${CLIENT_URL}/espace/factures/${inv.id}?paiement=annule`,
   });
   const r = await fetch('https://api.stripe.com/v1/checkout/sessions', {
     method: 'POST', body: p,
@@ -78,7 +78,7 @@ async function cinetpayCheckout(inv, user, lang) {
     body: JSON.stringify({
       apikey: process.env.CINETPAY_API_KEY, site_id: process.env.CINETPAY_SITE_ID,
       transaction_id: tx, amount, currency: inv.currency, description: `Facture ${inv.ref}`.replace(/[^\w\s-]/g, ''),
-      notify_url: `${PUBLIC_URL}/paiement/cinetpay/notify`, return_url: `${PUBLIC_URL}/espace/factures/${inv.id}?paiement=verif`,
+      notify_url: `${PUBLIC_URL}/paiement/cinetpay/notify`, return_url: `${CLIENT_URL}/espace/factures/${inv.id}?paiement=verif`,
       channels: 'MOBILE_MONEY', lang: lang === 'en' ? 'en' : 'fr', customer_name: user.name, customer_email: user.email,
     }),
   });

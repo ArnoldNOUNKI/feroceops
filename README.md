@@ -34,6 +34,18 @@ Site public, espace client et console d'équipe pour l'ESN FeroceOps : infogéra
 - Catalogue modifiable (prix, textes FR/EN, visibilité) — administrateurs
 - Équipe (techniciens / administrateurs) et journal d'audit — administrateurs
 
+## Espaces séparés (sous-domaines)
+
+Définissez **les deux** variables pour séparer complètement les tableaux de bord :
+
+| Adresse | Contenu | Connexion |
+|---|---|---|
+| `PUBLIC_URL` (ex. `feroceops.com`) | Site vitrine, catalogue, devis, lanceurs de prise en main | — (renvoie vers l'espace client) |
+| `CLIENT_HOST` (ex. `espace.feroceops.com`) | Tableau de bord client | Comptes clients uniquement, inscription |
+| `ADMIN_HOST` (ex. `admin.feroceops.com`) | Console d'équipe | Comptes équipe uniquement, 2FA obligatoire |
+
+Chaque sous-domaine a sa propre session (cookie lié au domaine) : se connecter à l'espace client n'ouvre jamais la console, et la console n'existe pas sur le site public ni sur l'espace client (404). Dans Coolify, ajoutez les trois domaines à la même application. Sans ces variables, tout reste servi sur `PUBLIC_URL` (`/espace` et `/console`).
+
 ## Sécurité
 
 - Mots de passe scrypt (12 caractères min.), verrouillage après 5 échecs, limitation de débit
@@ -66,7 +78,7 @@ Sauvegarde : le volume `/data` suffit (avec `DOCS_KEY` conservée à part).
 npm install
 ADMIN_EMAIL=admin@local.test ADMIN_PASSWORD='Admin-Local-2026!' npm run dev
 npm run seed -- --demo     # client de démo : demo@client.test / Demo-Client-2026!
-npm test                   # 32 vérifications de bout en bout
+npm test                   # 36 vérifications de bout en bout (dont séparation des sous-domaines)
 node scripts/i18n-extract.js   # textes sans traduction anglaise
 ```
 

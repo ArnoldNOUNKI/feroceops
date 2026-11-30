@@ -28,7 +28,7 @@
         <div style="font-size:24px;font-weight:700;margin:4px 0"><%= price(s, cur) %></div>
         <% if (s.unit !== 'devis' && s.price_cents) { %><div class="muted small" style="margin-bottom:12px"><%= unitLabel(s.unit) %></div><% } %>
         <% if (s.sla) { %><p class="small" style="color:var(--green)"><%- include('../partials/icon', { n: 'clock' }) %> <%= t(s.sla) %></p><% } %>
-        <a class="btn btn-primary btn-block" href="<%= user && !isStaff ? '/espace/demandes/nouvelle?service=' + s.slug : '/inscription' %>"><%= t('Commander ce service') %></a>
+        <a class="btn btn-primary btn-block" href="<%= user && !isStaff ? CU + '/espace/demandes/nouvelle?service=' + s.slug : CU + '/inscription' %>"><%= t('Commander ce service') %></a>
         <a class="btn btn-block" style="margin-top:8px" href="/contact?service=<%= s.slug %>"><%= t('Poser une question') %></a>
         <div class="cur-switch" style="margin:14px 0 0"><% ['EUR', 'XAF', 'XOF'].forEach((c) => { %><a class="<%= cur === c ? 'on' : '' %>" href="?devise=<%= c %>"><%= c %></a><% }) %></div>
       </div>

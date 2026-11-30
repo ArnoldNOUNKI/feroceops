@@ -21,7 +21,16 @@ function loadDocsKey() {
 
 const PUBLIC_URL = (process.env.PUBLIC_URL || 'http://localhost:3000').replace(/\/+$/, '');
 
+// Sous-domaines séparés (facultatifs) : espace client et console d'équipe, chacun avec sa propre session
+const hostOnly = (v) => String(v || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/[/:].*$/, '');
+const CLIENT_HOST = hostOnly(process.env.CLIENT_HOST);
+const ADMIN_HOST = hostOnly(process.env.ADMIN_HOST);
+const scheme = PUBLIC_URL.startsWith('https://') ? 'https://' : 'http://';
+const CLIENT_URL = CLIENT_HOST ? scheme + CLIENT_HOST : PUBLIC_URL;
+const ADMIN_URL = ADMIN_HOST ? scheme + ADMIN_HOST : PUBLIC_URL;
+
 module.exports = {
+  CLIENT_HOST, ADMIN_HOST, CLIENT_URL, ADMIN_URL,
   PORT: Number(process.env.PORT || 3000),
   DATA_DIR,
   FILES_DIR: path.join(DATA_DIR, 'files'),

@@ -7,7 +7,8 @@ const S = require('../security');
 const W = require('../web');
 const mail = require('../mail');
 const { currencyFor, COUNTRY } = require('../money');
-const { PUBLIC_URL, COMPANY } = require('../config');
+const { PUBLIC_URL, CLIENT_URL, ADMIN_URL, COMPANY } = require('../config');
+const { SPLIT } = require('../hosts');
 
 const r = express.Router();
 const limiter = (max, minutes) => rateLimit({ windowMs: minutes * 60e3, limit: max, standardHeaders: 'draft-7', legacyHeaders: false,
@@ -42,6 +43,8 @@ r.post('/connexion', loginLimit, (req, res) => {
     }
     return fail(t('Adresse e-mail ou mot de passe incorrect.'));
   }
+  if (SPLIT && req.hostArea === 'admin' && !W.isStaff(u)) return fail(t('Ce compte est un compte client : connectez-vous sur {url}', { url: CLIENT_URL.replace(/^https?:\/\//, '') }));
+  if (SPLIT && req.hostArea === 'client' && W.isStaff(u)) return fail(t('Compte équipe : connectez-vous sur la console.'));
   run("UPDATE users SET failed_logins=0, locked_until=NULL, last_login=datetime('now') WHERE id=?", u.id);
   W.createSession(req, res, u, !u.totp_enabled);
   if (u.totp_enabled) return res.redirect('/connexion/2fa' + (suite ? `?suite=${encodeURIComponent(suite)}` : ''));
@@ -104,8 +107,8 @@ r.post('/inscription', signupLimit, (req, res) => {
     t('Bonjour {name},', { name: user.name }),
     t('Votre espace client {company} est prêt. Vous pouvez commander un service, ouvrir un ticket et suivre vos devis et factures en ligne.', { company: COMPANY.name }),
     t('Pour protéger votre compte, nous vous recommandons d\'activer la double authentification dans « Sécurité ».'),
-  ], { label: t('Ouvrir mon espace'), url: `${PUBLIC_URL}/espace` });
-  mail.send(mail.TEAM, `Nouveau client : ${v.company}`, [`${v.name} <${v.email}> — ${COUNTRY[v.country].name}`], { label: 'Voir dans la console', url: `${PUBLIC_URL}/console/clients` });
+  ], { label: t('Ouvrir mon espace'), url: `${CLIENT_URL}/espace` });
+  mail.send(mail.TEAM, `Nouveau client : ${v.company}`, [`${v.name} <${v.email}> — ${COUNTRY[v.country].name}`], { label: 'Voir dans la console', url: `${ADMIN_URL}/console/clients` });
   W.flash(res, 'ok', t('Bienvenue ! Votre espace client est prêt.'));
   res.redirect('/espace');
 });
@@ -122,7 +125,7 @@ r.post('/mot-de-passe-oublie', resetLimit, (req, res) => {
       t('Bonjour {name},', { name: u.name }),
       t('Vous avez demandé à réinitialiser votre mot de passe. Ce lien est valable une heure.'),
       t('Si vous n\'êtes pas à l\'origine de cette demande, ignorez ce message : votre mot de passe reste inchangé.'),
-    ], { label: t('Choisir un nouveau mot de passe'), url: `${PUBLIC_URL}/reinitialisation/${raw}` });
+    ], { label: t('Choisir un nouveau mot de passe'), url: `${W.isStaff(u) ? ADMIN_URL : CLIENT_URL}/reinitialisation/${raw}` });
     audit({ user: u, ip: req.ip }, 'mdp.demande_reinitialisation');
   }
   // Même réponse que l'adresse existe ou non

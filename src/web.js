@@ -5,7 +5,7 @@ const { sha256, token, safeEqual } = require('./security');
 const { translator, detectLang } = require('./i18n');
 const money = require('./money');
 const { CATEGORY, UNITS } = require('./catalog');
-const { HTTPS, PUBLIC_URL, SESSION_HOURS, COMPANY } = require('./config');
+const { HTTPS, PUBLIC_URL, CLIENT_URL, ADMIN_URL, SESSION_HOURS, COMPANY } = require('./config');
 
 const COOKIE = HTTPS ? '__Host-fo_sid' : 'fo_sid';
 const CSRF_COOKIE = HTTPS ? '__Host-fo_csrf' : 'fo_csrf';
@@ -50,13 +50,13 @@ function csrfOk(req) {
   const sent = (req.body && req.body._csrf) || req.headers['x-csrf-token'];
   return !!sent && safeEqual(sent, req.csrfToken);
 }
-const ORIGIN = new URL(PUBLIC_URL).origin;
+const ORIGINS = new Set([PUBLIC_URL, CLIENT_URL, ADMIN_URL].map((u) => new URL(u).origin));
 // Contrôle de l'origine sur toute requête qui modifie des données, puis du jeton CSRF (les formulaires multipart le vérifient après lecture)
 function csrfGuard(req, res, next) {
   if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
   if (req.path.startsWith('/paiement/')) return next(); // webhooks signés : vérifiés à part
   const origin = req.headers.origin;
-  if (origin && origin !== ORIGIN && process.env.NODE_ENV === 'production') return res.status(403).send('Origine refusée');
+  if (origin && !ORIGINS.has(origin) && process.env.NODE_ENV === 'production') return res.status(403).send('Origine refusée');
   if (String(req.headers['content-type'] || '').startsWith('multipart/')) return next();
   if (!csrfOk(req)) return res.status(403).render('error', { code: 403, message: res.locals.t('Formulaire expiré. Rechargez la page et recommencez.') });
   next();
@@ -112,6 +112,7 @@ function locals(req, res, next) {
   if (fl) { try { flashMsg = JSON.parse(fl); } catch { /* ignoré */ } res.clearCookie('fo_flash', cookieOpts()); }
   const locale = lang === 'en' ? 'en-GB' : 'fr-FR';
   Object.assign(res.locals, {
+    CLIENT_URL, ADMIN_URL,
     t, lang, user: req.user || null, csrf: req.csrfToken, path: req.path, flash: flashMsg, COMPANY, PUBLIC_URL, isStaff: isStaff(req.user),
     STATUS, ASSET_KINDS, TICKET_CATS, CATEGORY, UNITS, COUNTRIES: money.COUNTRIES,
     money: (c, cur) => money.format(c, cur, lang),

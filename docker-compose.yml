@@ -4,6 +4,8 @@ services:
     restart: unless-stopped
     environment:
       - PUBLIC_URL=${PUBLIC_URL}
+      - CLIENT_HOST=${CLIENT_HOST:-}
+      - ADMIN_HOST=${ADMIN_HOST:-}
       - DOCS_KEY=${DOCS_KEY}
       - ADMIN_EMAIL=${ADMIN_EMAIL}
       - ADMIN_PASSWORD=${ADMIN_PASSWORD}

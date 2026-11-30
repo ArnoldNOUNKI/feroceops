@@ -6,9 +6,9 @@
   <% if (s.sla) { %><div class="sla"><%- include('icon', { n: 'clock' }) %><%= t(s.sla) %></div><% } else { %><div style="height:14px"></div><% } %>
   <div class="actions">
     <% if (user && !isStaff) { %>
-      <a class="btn btn-primary btn-sm" href="/espace/demandes/nouvelle?service=<%= s.slug %>"><%= t('Commander') %></a>
+      <a class="btn btn-primary btn-sm" href="<%= CU %>/espace/demandes/nouvelle?service=<%= s.slug %>"><%= t('Commander') %></a>
     <% } else { %>
-      <a class="btn btn-primary btn-sm" href="/inscription"><%= t('Commander') %></a>
+      <a class="btn btn-primary btn-sm" href="<%= CU %>/inscription"><%= t('Commander') %></a>
     <% } %>
     <a class="btn btn-sm" href="/services/<%= s.slug %>"><%= t('Détails') %></a>
   </div>

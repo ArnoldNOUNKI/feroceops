@@ -3,6 +3,17 @@
 <div class="auth">
   <div class="auth-side">
     <a class="logo" href="/"><span class="mark">F</span><span>Feroce<span style="color:var(--accent-light)">Ops</span></span></a>
+    <% if (typeof hostArea !== 'undefined' && hostArea === 'admin') { %>
+    <div>
+      <span class="pill" style="margin-bottom:16px"><b><%= t('ÉQUIPE') %></b><%= t('Accès réservé') %></span>
+      <h2><%= t('Console d\'administration FeroceOps') %></h2>
+      <ul>
+        <li><%- include('icon', { n: 'key' }) %><%= t('Double authentification obligatoire') %></li>
+        <li><%- include('icon', { n: 'activity' }) %><%= t('Chaque connexion et action sensible est journalisée') %></li>
+        <li><%- include('icon', { n: 'lock' }) %><%= t('Session distincte de l\'espace client') %></li>
+      </ul>
+    </div>
+    <% } else { %>
     <div>
       <h2><%= t('Toute votre informatique, pilotée depuis un seul espace.') %></h2>
       <ul>
@@ -12,6 +23,7 @@
         <li><%- include('icon', { n: 'check' }) %><%= t('Conservez vos documents dans un coffre chiffré') %></li>
       </ul>
     </div>
+    <% } %>
     <div class="small" style="color:#66748a">© <%= new Date().getFullYear() %> <%= COMPANY.legal %> · <a href="/securite" style="color:#8d9aae"><%= t('Sécurité') %></a></div>
   </div>
   <div class="auth-main">

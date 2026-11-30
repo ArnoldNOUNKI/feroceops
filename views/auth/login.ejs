@@ -1,6 +1,7 @@
 <%- include('../partials/auth-start') %>
-<h1><%= t('Connexion') %></h1>
-<p class="sub"><%= t('Accédez à votre espace client ou à la console équipe.') %></p>
+<% const adminHost = typeof hostArea !== 'undefined' && hostArea === 'admin', clientHost = typeof hostArea !== 'undefined' && hostArea === 'client'; %>
+<h1><%= adminHost ? t('Console équipe') : t('Connexion') %></h1>
+<p class="sub"><%= adminHost ? t('Connectez-vous avec votre compte FeroceOps.') : clientHost ? t('Accédez à votre espace client.') : t('Accédez à votre espace client ou à la console équipe.') %></p>
 <% if (error) { %><div class="alert alert-err"><%= error %></div><% } %>
 <form method="post" action="/connexion" autocomplete="on">
   <input type="hidden" name="_csrf" value="<%= csrf %>">
@@ -10,5 +11,5 @@
   <p class="small" style="margin:-6px 0 18px"><a href="/mot-de-passe-oublie"><%= t('Mot de passe oublié ?') %></a></p>
   <button class="btn btn-primary btn-block btn-lg"><%= t('Se connecter') %></button>
 </form>
-<p class="auth-foot"><%= t('Pas encore client ?') %> <a href="/inscription"><%= t('Ouvrir un compte') %></a></p>
+<% if (!adminHost) { %><p class="auth-foot"><%= t('Pas encore client ?') %> <a href="/inscription"><%= t('Ouvrir un compte') %></a></p><% } %>
 <%- include('../partials/auth-end') %>

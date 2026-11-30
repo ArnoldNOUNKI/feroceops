@@ -15,10 +15,10 @@
         <button class="lang-btn" name="lang" value="<%= lang === 'en' ? 'fr' : 'en' %>"><%= lang === 'en' ? 'FR' : 'EN' %></button>
       </form>
       <% if (user) { %>
-        <a class="btn btn-dark" href="<%= isStaff ? '/console' : '/espace' %>"><%= isStaff ? t('Console') : t('Mon espace') %></a>
+        <a class="btn btn-dark" href="<%= isStaff ? ADMIN_URL + '/console' : CU + '/espace' %>"><%= isStaff ? t('Console') : t('Mon espace') %></a>
       <% } else { %>
-        <a class="btn btn-ghost hide-m" href="/connexion"><%= t('Connexion') %></a>
-        <a class="btn btn-primary" href="/inscription"><%= t('Ouvrir un compte') %></a>
+        <a class="btn btn-ghost hide-m" href="<%= CU %>/connexion"><%= t('Connexion') %></a>
+        <a class="btn btn-primary" href="<%= CU %>/inscription"><%= t('Ouvrir un compte') %></a>
       <% } %>
       <button class="btn btn-ghost menu-toggle" data-toggle-nav aria-label="Menu"><%- include('icon', { n: 'menu' }) %></button>
     </div>

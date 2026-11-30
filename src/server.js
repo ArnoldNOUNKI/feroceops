@@ -42,6 +42,7 @@ app.use(cookieParser());
 app.use(express.urlencoded({ extended: true, limit: '200kb', parameterLimit: 500 }));
 app.use(W.loadSession);
 app.use(W.locals);
+app.use(require('./hosts').hostRouter);
 app.use(W.csrfGuard);
 // Les pages connectées ne sont jamais mises en cache
 app.use(['/espace', '/console', '/compte'], (req, res, next) => { res.set('Cache-Control', 'private, no-store'); next(); });
