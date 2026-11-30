@@ -14,7 +14,7 @@
         <h3><%= t('Régler {amount}', { amount: money(inv.total_cents, inv.currency) }) %></h3>
         <% if (methods.card) { %>
           <form method="post" action="/espace/factures/<%= inv.id %>/payer"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="method" value="card">
-            <button class="paybox btn-block" style="background:#fff;cursor:pointer;text-align:left;width:100%"><span class="ic"><%- include('../partials/icon', { n: 'card' }) %></span><span class="t"><b><%= t('Carte bancaire') %></b><%= t('Visa, Mastercard — paiement sécurisé Stripe') %></span><%- include('../partials/icon', { n: 'arrow' }) %></button></form>
+            <button class="paybox btn-block" style="background:#fff;cursor:pointer;text-align:left;width:100%"><span class="ic"><%- include('../partials/icon', { n: 'card' }) %></span><span class="t"><b><%= t('Carte bancaire') %></b><%= t('Visa, Mastercard, paiement sécurisé par Stripe') %></span><%- include('../partials/icon', { n: 'arrow' }) %></button></form>
         <% } %>
         <% if (methods.mobile) { %>
           <form method="post" action="/espace/factures/<%= inv.id %>/payer"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="method" value="mobile">

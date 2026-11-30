@@ -108,7 +108,7 @@ r.post('/inscription', signupLimit, (req, res) => {
     t('Votre espace client {company} est prêt. Vous pouvez commander un service, ouvrir un ticket et suivre vos devis et factures en ligne.', { company: COMPANY.name }),
     t('Pour protéger votre compte, nous vous recommandons d\'activer la double authentification dans « Sécurité ».'),
   ], { label: t('Ouvrir mon espace'), url: `${CLIENT_URL}/espace` });
-  mail.send(mail.TEAM, `Nouveau client : ${v.company}`, [`${v.name} <${v.email}> — ${COUNTRY[v.country].name}`], { label: 'Voir dans la console', url: `${ADMIN_URL}/console/clients` });
+  mail.send(mail.TEAM, `Nouveau client : ${v.company}`, [`${v.name} <${v.email}>, ${COUNTRY[v.country].name}`], { label: 'Voir dans la console', url: `${ADMIN_URL}/console/clients` });
   W.flash(res, 'ok', t('Bienvenue ! Votre espace client est prêt.'));
   res.redirect('/espace');
 });

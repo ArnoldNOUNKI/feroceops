@@ -31,7 +31,7 @@ async function send(to, subject, lines, cta) {
   if (!to) return;
   const text = lines.join('\n\n') + (cta ? `\n\n${cta.label} : ${cta.url}` : '');
   if (!transport) { console.log(`[mail] → ${to} | ${subject}\n${text}\n`); return; }
-  try { await transport.sendMail({ from: FROM, to, subject: `${subject} — ${COMPANY.name}`, text, html: layout(subject, lines, cta) }); }
+  try { await transport.sendMail({ from: FROM, to, subject: `${subject} | ${COMPANY.name}`, text, html: layout(subject, lines, cta) }); }
   catch (e) { console.error('[mail] échec d\'envoi :', e.message); }
 }
 

@@ -2,7 +2,7 @@
   "name": "feroceops",
   "version": "1.0.0",
   "private": true,
-  "description": "FeroceOps — plateforme de services IT dématérialisés (infogérance, cybersécurité, systèmes & réseaux, conseil, développement)",
+  "description": "FeroceOps, plateforme de services IT dématérialisés (infogérance, cybersécurité, systèmes & réseaux, conseil, développement)",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",

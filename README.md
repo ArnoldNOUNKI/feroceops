@@ -1,4 +1,4 @@
-# FeroceOps — plateforme de services IT dématérialisés
+# FeroceOps, plateforme de services IT dématérialisés
 
 Site public, espace client et console d'équipe pour l'ESN FeroceOps : infogérance, cybersécurité, systèmes et réseaux, cloud, développement, conseil, télécom, support, sauvegarde et formation.
 
@@ -31,8 +31,8 @@ Site public, espace client et console d'équipe pour l'ESN FeroceOps : infogéra
 - Devis et factures avec éditeur de lignes, taxes (20 %, 19,25 %, 18 %…), facturation des contrats
 - Fiches clients : contrats, parc, documents (dont internes), utilisateurs
 - Prospects du site → conversion en client en un clic
-- Catalogue modifiable (prix, textes FR/EN, visibilité) — administrateurs
-- Équipe (techniciens / administrateurs) et journal d'audit — administrateurs
+- Catalogue modifiable (prix, textes FR/EN, visibilité), administrateurs
+- Équipe (techniciens / administrateurs) et journal d'audit, administrateurs
 
 ## Espaces séparés (sous-domaines)
 
@@ -40,7 +40,7 @@ Définissez **les deux** variables pour séparer complètement les tableaux de b
 
 | Adresse | Contenu | Connexion |
 |---|---|---|
-| `PUBLIC_URL` (ex. `feroceops.com`) | Site vitrine, catalogue, devis, lanceurs de prise en main | — (renvoie vers l'espace client) |
+| `PUBLIC_URL` (ex. `feroceops.com`) | Site vitrine, catalogue, devis, lanceurs de prise en main |, (renvoie vers l'espace client) |
 | `CLIENT_HOST` (ex. `espace.feroceops.com`) | Tableau de bord client | Comptes clients uniquement, inscription |
 | `ADMIN_HOST` (ex. `admin.feroceops.com`) | Console d'équipe | Comptes équipe uniquement, 2FA obligatoire |
 
@@ -63,7 +63,7 @@ Chaque sous-domaine a sa propre session (cookie lié au domaine) : se connecter 
 2. Volume persistant monté sur **`/data`** (base SQLite + fichiers chiffrés).
 3. Variables d'environnement : voir `.env.example`. Indispensables :
    - `PUBLIC_URL=https://votre-domaine`
-   - `DOCS_KEY` : `openssl rand -hex 32` — **à sauvegarder hors du serveur**, sans elle les documents sont irrécupérables
+   - `DOCS_KEY` : `openssl rand -hex 32`, **à sauvegarder hors du serveur**, sans elle les documents sont irrécupérables
    - `ADMIN_EMAIL` / `ADMIN_PASSWORD` : premier administrateur
    - `SMTP_*` pour les e-mails (sinon ils sont écrits dans les journaux)
 4. Déployez, connectez-vous, activez la double authentification (exigée pour la console).

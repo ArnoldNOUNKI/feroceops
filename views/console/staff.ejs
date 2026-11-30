@@ -6,7 +6,7 @@
     <tbody><% rows.forEach((u) => { %>
       <tr style="<%= u.active ? '' : 'opacity:.5' %>"><td><b><%= u.name %></b><div class="small muted"><%= u.email %></div></td>
         <td><span class="badge <%= u.role === 'admin' ? 'b-violet' : 'b-blue' %>"><%= u.role === 'admin' ? t('Administrateur') : t('Technicien') %></span></td>
-        <td><%= u.totp_enabled ? '✓' : '—' %></td><td class="small muted"><%= u.last_login ? datetime(u.last_login) : t('Jamais') %></td>
+        <td><%= u.totp_enabled ? t('Oui') : t('Non') %></td><td class="small muted"><%= u.last_login ? datetime(u.last_login) : t('Jamais') %></td>
         <td class="right nowrap"><% if (u.id !== user.id) { %>
           <form class="inline-form" method="post" action="/console/equipe/<%= u.id %>"><input type="hidden" name="_csrf" value="<%= csrf %>">
             <button class="btn btn-sm" name="action" value="role"><%= u.role === 'admin' ? t('Passer technicien') : t('Passer admin') %></button>

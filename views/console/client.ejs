@@ -75,7 +75,7 @@
     </div>
     <div class="card">
       <div class="card-head"><h3><%= t('Utilisateurs') %></h3></div>
-      <table class="table"><tbody><% members.forEach((m) => { %><tr style="<%= m.active ? '' : 'opacity:.5' %>"><td class="small"><b><%= m.name %></b> <% if (m.org_role === 'owner') { %><span class="badge b-violet"><%= t('Resp.') %></span><% } %><br><a href="mailto:<%= m.email %>"><%= m.email %></a><% if (m.phone) { %> · <%= m.phone %><% } %><br><span class="faint"><%= m.totp_enabled ? '2FA ✓' : '2FA —' %> · <%= m.last_login ? datetime(m.last_login) : t('jamais connecté') %></span></td></tr><% }) %></tbody></table>
+      <table class="table"><tbody><% members.forEach((m) => { %><tr style="<%= m.active ? '' : 'opacity:.5' %>"><td class="small"><b><%= m.name %></b> <% if (m.org_role === 'owner') { %><span class="badge b-violet"><%= t('Resp.') %></span><% } %><br><a href="mailto:<%= m.email %>"><%= m.email %></a><% if (m.phone) { %> · <%= m.phone %><% } %><br><span class="faint">2FA : <%= m.totp_enabled ? t('oui') : t('non') %> · <%= m.last_login ? datetime(m.last_login) : t('jamais connecté') %></span></td></tr><% }) %></tbody></table>
       <form class="reply" method="post" action="/console/clients/<%= o.id %>/contacts">
         <input type="hidden" name="_csrf" value="<%= csrf %>">
         <div class="field"><input type="text" name="name" placeholder="<%= t('Nom') %>" required></div>

@@ -215,8 +215,8 @@ r.get('/factures/nouvelle', (req, res) => {
   // Facture de contrat : reprend les abonnements actifs du client
   const contracts = o ? all("SELECT * FROM contracts WHERE org_id=? AND status='actif'", o.id) : [];
   const month = new Date().toLocaleDateString(res.locals.lang === 'en' ? 'en-GB' : 'fr-FR', { month: 'long', year: 'numeric' });
-  const items = contracts.length ? contracts.map((c) => ({ label: `${c.label} — ${month}`, qty: 1, unit_cents: c.monthly_cents })) : [{ label: '', qty: 1, unit_cents: 0 }];
-  res.render('console/quote-form', { title: res.locals.t('Nouvelle facture'), q: { title: contracts.length ? `Infogérance — ${month}` : '', org_id: orgId, tax_rate: o && o.currency === 'EUR' ? 20 : (o ? 19.25 : 0), notes: '', valid_until: new Date(Date.now() + 15 * 864e5).toISOString().slice(0, 10), currency: o ? o.currency : 'EUR' }, items, orgs: all('SELECT id,name,currency FROM orgs ORDER BY name'), services: all('SELECT * FROM services WHERE active=1 ORDER BY sort'), kind: 'facture' });
+  const items = contracts.length ? contracts.map((c) => ({ label: `${c.label}, ${month}`, qty: 1, unit_cents: c.monthly_cents })) : [{ label: '', qty: 1, unit_cents: 0 }];
+  res.render('console/quote-form', { title: res.locals.t('Nouvelle facture'), q: { title: contracts.length ? `Infogérance ${month}` : '', org_id: orgId, tax_rate: o && o.currency === 'EUR' ? 20 : (o ? 19.25 : 0), notes: '', valid_until: new Date(Date.now() + 15 * 864e5).toISOString().slice(0, 10), currency: o ? o.currency : 'EUR' }, items, orgs: all('SELECT id,name,currency FROM orgs ORDER BY name'), services: all('SELECT * FROM services WHERE active=1 ORDER BY sort'), kind: 'facture' });
 });
 r.post('/factures', (req, res) => {
   const o = one('SELECT * FROM orgs WHERE id=?', Number(req.body.org_id));
@@ -242,7 +242,7 @@ r.post('/factures/:id/encaisser', (req, res) => {
   const method = ['virement', 'especes', 'cheque', 'mobile money', 'carte'].includes(req.body.method) ? req.body.method : 'virement';
   const ref = clean(req.body.ref, 80) || `MANUEL-${Date.now()}`;
   run("UPDATE invoices SET status='payee', paid_at=datetime('now'), payment_method=?, payment_ref=? WHERE id=?", method, ref, inv.id);
-  audit(req, 'facture.encaissee', `${inv.ref} — ${method} ${ref}`, inv.org_id);
+  audit(req, 'facture.encaissee', `${inv.ref}, ${method} ${ref}`, inv.org_id);
   W.flash(res, 'ok', res.locals.t('Paiement enregistré.'));
   res.redirect(`/console/factures/${inv.id}`);
 });

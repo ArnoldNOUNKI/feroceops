@@ -9,7 +9,7 @@
         <select id="service_id" name="service_id">
           <option value=""><%= t('Besoin sur mesure / autre') %></option>
           <% CATEGORY && Object.keys(CATEGORY).forEach((k) => { const list = services.filter((s) => s.category === k); if (!list.length) return; %>
-            <optgroup label="<%= catName(k) %>"><% list.forEach((s) => { %><option value="<%= s.id %>" <%= (svc && svc.id === s.id) || Number(v.service_id) === s.id ? 'selected' : '' %>><%= svcName(s) %> — <%= price(s, org.currency) %></option><% }) %></optgroup>
+            <optgroup label="<%= catName(k) %>"><% list.forEach((s) => { %><option value="<%= s.id %>" <%= (svc && svc.id === s.id) || Number(v.service_id) === s.id ? 'selected' : '' %>><%= svcName(s) %> (<%= price(s, org.currency) %>)</option><% }) %></optgroup>
           <% }) %>
         </select>
       </div>

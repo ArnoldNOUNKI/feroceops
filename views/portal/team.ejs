@@ -8,7 +8,7 @@
       <tbody><% members.forEach((m) => { %>
         <tr style="<%= m.active ? '' : 'opacity:.55' %>"><td><b><%= m.name %></b><div class="small muted"><%= m.email %></div></td>
           <td><span class="badge <%= m.org_role === 'owner' ? 'b-violet' : 'b-gray' %>"><%= m.org_role === 'owner' ? t('Responsable') : t('Collaborateur') %></span></td>
-          <td><%= m.totp_enabled ? '✓' : '—' %></td><td class="small muted"><%= m.last_login ? datetime(m.last_login) : t('Jamais') %></td>
+          <td><%= m.totp_enabled ? t('Oui') : t('Non') %></td><td class="small muted"><%= m.last_login ? datetime(m.last_login) : t('Jamais') %></td>
           <td class="right"><% if (user.org_role === 'owner' && m.id !== user.id) { %><form class="inline-form" method="post" action="/espace/equipe/<%= m.id %>/statut"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm <%= m.active ? 'btn-danger' : '' %>"><%= m.active ? t('Désactiver') : t('Réactiver') %></button></form><% } %></td></tr>
       <% }) %></tbody>
     </table></div>

@@ -52,7 +52,7 @@
           <div class="field"><label><%= t('Appareil') %></label><select name="platform"><% Object.entries(PLATFORMS).forEach(([k, p]) => { %><option value="<%= k %>" <%= os === k ? 'selected' : '' %>><%= p.label %></option><% }) %></select></div>
           <div class="field"><label><%= t('Nom de l\'appareil (facultatif)') %></label><input type="text" name="device" maxlength="80" placeholder="<%= t('Ex. : PC comptabilité') %>"></div>
         </div>
-        <div class="field"><label><%= t('Ticket concerné') %></label><select name="ticket_id"><option value=""><%= t('Aucun') %></option><% tickets.forEach((x) => { %><option value="<%= x.id %>" <%= ticketId === x.id ? 'selected' : '' %>><%= x.ref %> — <%= x.subject %></option><% }) %></select></div>
+        <div class="field"><label><%= t('Ticket concerné') %></label><select name="ticket_id"><option value=""><%= t('Aucun') %></option><% tickets.forEach((x) => { %><option value="<%= x.id %>" <%= ticketId === x.id ? 'selected' : '' %>><%= x.ref %> : <%= x.subject %></option><% }) %></select></div>
         <div class="field"><label><%= t('Que doit faire le technicien ?') %></label><textarea name="reason" rows="3" style="min-height:70px"></textarea></div>
         <label class="check" style="margin-bottom:16px"><input type="checkbox" name="consent" value="1" required> <span><%= t('J\'autorise un technicien FeroceOps à voir et contrôler cet appareil. Je peux retirer cette autorisation à tout moment ; elle expire seule au bout d\'une heure si personne ne se connecte.') %></span></label>
         <button class="btn btn-primary btn-lg"><%- include('../partials/icon', { n: 'lock' }) %><%= t('Autoriser la prise en main') %></button>

@@ -66,7 +66,7 @@ r.post('/contact', contactLimit, (req, res) => {
   }
   run('INSERT INTO leads(name,email,phone,company,country,service,budget,message) VALUES(?,?,?,?,?,?,?,?)', v.name, v.email, v.phone, v.company, v.country, v.service, v.budget, v.message);
   mail.send(mail.TEAM, `Nouvelle demande de devis : ${v.company || v.name}`, [
-    `${v.name} <${v.email}> ${v.phone} — ${(COUNTRY[v.country] || {}).name || v.country}`, `Service : ${v.service || '—'} · Budget : ${v.budget || '—'}`, v.message,
+    `${v.name} <${v.email}> ${v.phone}, ${(COUNTRY[v.country] || {}).name || v.country}`, `Service : ${v.service || '—'} · Budget : ${v.budget || '—'}`, v.message,
   ], { label: 'Ouvrir dans la console', url: `${ADMIN_URL}/console/prospects` });
   mail.send(v.email, t('Nous avons bien reçu votre demande'), [t('Bonjour {name},', { name: v.name }), t('Merci pour votre message. Un expert vous répond sous un jour ouvré avec une première estimation.')]);
   res.render('public/contact', { title: t('Demander un devis'), v: {}, sent: true, error: null, services });

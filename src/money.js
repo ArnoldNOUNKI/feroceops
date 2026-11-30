@@ -5,9 +5,9 @@ const EUR_TO_CFA = 655.957;
 const COUNTRIES = [
   // Zone euro et Europe francophone
   ['FR', 'France', 'EUR'], ['BE', 'Belgique', 'EUR'], ['LU', 'Luxembourg', 'EUR'], ['CH', 'Suisse', 'EUR'], ['MC', 'Monaco', 'EUR'],
-  // Afrique centrale (CEMAC — XAF)
+  // Afrique centrale (CEMAC, XAF)
   ['CM', 'Cameroun', 'XAF'], ['GA', 'Gabon', 'XAF'], ['CG', 'Congo', 'XAF'], ['TD', 'Tchad', 'XAF'], ['CF', 'Centrafrique', 'XAF'], ['GQ', 'Guinée équatoriale', 'XAF'],
-  // Afrique de l'Ouest (UEMOA — XOF)
+  // Afrique de l'Ouest (UEMOA, XOF)
   ['SN', 'Sénégal', 'XOF'], ['CI', "Côte d'Ivoire", 'XOF'], ['BJ', 'Bénin', 'XOF'], ['BF', 'Burkina Faso', 'XOF'], ['ML', 'Mali', 'XOF'], ['NE', 'Niger', 'XOF'], ['TG', 'Togo', 'XOF'], ['GW', 'Guinée-Bissau', 'XOF'],
   // Autres pays francophones : facturés en euros
   ['CD', 'RD Congo', 'EUR'], ['GN', 'Guinée', 'EUR'], ['MG', 'Madagascar', 'EUR'], ['MA', 'Maroc', 'EUR'], ['TN', 'Tunisie', 'EUR'], ['DZ', 'Algérie', 'EUR'],

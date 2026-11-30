@@ -26,7 +26,7 @@ const API = 'https://api.github.com/repos/rustdesk/rustdesk/releases/latest';
 // Windows : lancement sans installation ni droits administrateur. La configuration est portée par le nom du fichier.
 function windowsScript() {
   const fileName = KEY.includes('/') ? 'rustdesk.exe' : `rustdesk-host=${HOST},key=${KEY},.exe`;
-  return `# FeroceOps — assistance à distance (Windows)
+  return `# FeroceOps, assistance à distance (Windows)
 # Télécharge le client officiel RustDesk depuis GitHub et le lance, déjà relié au serveur FeroceOps.
 # Aucun accès n'est possible tant que vous ne communiquez pas l'ID et le mot de passe affichés.
 $ErrorActionPreference = 'Stop'
@@ -52,7 +52,7 @@ Write-Host '${CLIENT_URL}/espace/prise-en-main'
 // macOS : installation dans /Applications puis application de la configuration
 function macosScript() {
   return `#!/bin/bash
-# FeroceOps — assistance à distance (macOS)
+# FeroceOps, assistance à distance (macOS)
 set -euo pipefail
 CFG='${configString()}'
 ARCH=$(uname -m); [ "$ARCH" = "arm64" ] && ARCH=aarch64
@@ -75,7 +75,7 @@ echo "Puis recopiez l'ID et le mot de passe affichés dans ${CLIENT_URL}/espace/
 // Linux : paquet officiel (deb ou rpm) selon la distribution, sinon AppImage
 function linuxScript() {
   return `#!/bin/bash
-# FeroceOps — assistance à distance (Linux). Lancer avec sudo.
+# FeroceOps, assistance à distance (Linux). Lancer avec sudo.
 set -euo pipefail
 CFG='${configString()}'
 [ "$(id -u)" -eq 0 ] || { echo "Relancez avec sudo."; exit 1; }

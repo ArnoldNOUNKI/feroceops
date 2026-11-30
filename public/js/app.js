@@ -1,4 +1,4 @@
-/* FeroceOps — comportements de l'interface (aucun script tiers) */
+/* FeroceOps, comportements de l'interface (aucun script tiers) */
 (function () {
   'use strict';
   document.addEventListener('click', function (e) {
@@ -18,7 +18,7 @@
     if (del) { e.preventDefault(); var tr = del.closest('tr'); if (document.querySelectorAll('#lines tbody tr').length > 1) tr.remove(); else tr.querySelectorAll('input').forEach(function (i) { i.value = ''; }); recalc(); return; }
     // Copier dans le presse-papiers
     var cp = t.closest('[data-copy]');
-    if (cp) { e.preventDefault(); var txt = cp.getAttribute('data-copy'); var done = function () { var o = cp.textContent; cp.textContent = '✓'; setTimeout(function () { cp.textContent = o; }, 1400); };
+    if (cp) { e.preventDefault(); var txt = cp.getAttribute('data-copy'); var done = function () { var o = cp.textContent; cp.textContent = document.documentElement.lang === 'en' ? 'Copied' : 'Copié'; setTimeout(function () { cp.textContent = o; }, 1400); };
       if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done); else { var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); } return; }
     // Impression
     if (t.closest('[data-print]')) { e.preventDefault(); window.print(); }
@@ -95,14 +95,6 @@
       if (out) out.textContent = Array.prototype.map.call(inp.files, function (f) { return f.name; }).join(', ');
     });
   });
-  // Apparition progressive des sections au défilement
-  var rev = document.querySelectorAll('.reveal');
-  if (rev.length) {
-    if ('IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (entries) { entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }); }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-      rev.forEach(function (el) { io.observe(el); });
-    } else rev.forEach(function (el) { el.classList.add('in'); });
-  }
   // Défilement jusqu'au dernier message
   if (location.hash === '#fin') { var f = document.getElementById('fin'); if (f) f.scrollIntoView(); }
 })();

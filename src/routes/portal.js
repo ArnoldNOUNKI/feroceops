@@ -63,7 +63,7 @@ r.post('/demandes', F.accept('files'), W.requireCsrfAfterUpload, (req, res) => {
   })();
   const rq = one('SELECT * FROM requests WHERE id=?', id);
   audit(req, 'demande.creee', rq.ref);
-  mail.send(mail.TEAM, `Nouvelle demande ${rq.ref} — ${res.locals.org.name}`, [rq.title, `Priorité : ${rq.priority}`, rq.details], { label: 'Traiter la demande', url: `${ADMIN_URL}/console/demandes/${id}` });
+  mail.send(mail.TEAM, `Nouvelle demande ${rq.ref}, ${res.locals.org.name}`, [rq.title, `Priorité : ${rq.priority}`, rq.details], { label: 'Traiter la demande', url: `${ADMIN_URL}/console/demandes/${id}` });
   W.flash(res, 'ok', t('Demande {ref} envoyée. Un expert l\'étudie et revient vers vous rapidement.', { ref: rq.ref }));
   res.redirect(`/espace/demandes/${id}`);
 });
@@ -118,7 +118,7 @@ r.post('/tickets', F.accept('files'), W.requireCsrfAfterUpload, (req, res) => {
   })();
   const tk = one('SELECT * FROM tickets WHERE id=?', id);
   audit(req, 'ticket.ouvert', tk.ref);
-  mail.send(mail.TEAM, `${tk.priority === 'critique' ? '[CRITIQUE] ' : ''}Ticket ${tk.ref} — ${res.locals.org.name}`, [tk.subject, v.body], { label: 'Prendre en charge', url: `${ADMIN_URL}/console/tickets/${id}` });
+  mail.send(mail.TEAM, `${tk.priority === 'critique' ? '[CRITIQUE] ' : ''}Ticket ${tk.ref}, ${res.locals.org.name}`, [tk.subject, v.body], { label: 'Prendre en charge', url: `${ADMIN_URL}/console/tickets/${id}` });
   W.flash(res, 'ok', t('Ticket {ref} ouvert. Notre équipe vous répond ici même.', { ref: tk.ref }));
   res.redirect(`/espace/tickets/${id}`);
 });
@@ -176,7 +176,7 @@ r.post('/devis/:id/decision', (req, res) => {
     }
   })();
   audit(req, accept ? 'devis.accepte' : 'devis.refuse', `${q.ref} (IP ${req.ip})`);
-  mail.send(mail.TEAM, `Devis ${q.ref} ${accept ? 'ACCEPTÉ' : 'refusé'} — ${res.locals.org.name}`, [`${req.user.name} <${req.user.email}>`, clean(req.body.comment, 2000)], { label: 'Ouvrir', url: `${ADMIN_URL}/console/devis/${q.id}` });
+  mail.send(mail.TEAM, `Devis ${q.ref} ${accept ? 'ACCEPTÉ' : 'refusé'}, ${res.locals.org.name}`, [`${req.user.name} <${req.user.email}>`, clean(req.body.comment, 2000)], { label: 'Ouvrir', url: `${ADMIN_URL}/console/devis/${q.id}` });
   W.flash(res, 'ok', accept ? t('Devis accepté. Votre facture est disponible et l\'intervention est planifiée.') : t('Devis refusé. Nous vous recontactons pour l\'ajuster.'));
   res.redirect(accept ? `/espace/factures/${invId}` : `/espace/devis/${q.id}`);
 });
@@ -325,8 +325,8 @@ r.post('/prise-en-main', (req, res) => {
   const id = run("INSERT INTO remote_sessions(ref,org_id,user_id,ticket_id,platform,device,reason,secret,consent_at,consent_ip) VALUES(?,?,?,?,?,?,?,?,datetime('now'),?)",
     nextRef('PEM'), req.user.org_id, req.user.id, v.ticket_id, v.platform, v.device, v.reason, S.sealText(JSON.stringify({ id: v.rd_id, pw: v.rd_pw })), req.ip).lastInsertRowid;
   const sess = one('SELECT * FROM remote_sessions WHERE id=?', id);
-  audit(req, 'prise_en_main.autorisee', `${sess.ref} (${R.PLATFORMS[v.platform].label}${v.device ? ' — ' + v.device : ''})`);
-  mail.send(mail.TEAM, `Prise en main demandée ${sess.ref} — ${res.locals.org.name}`, [`${req.user.name} attend un technicien (${R.PLATFORMS[v.platform].label}${v.device ? ', ' + v.device : ''}).`, v.reason], { label: 'Prendre la main', url: `${ADMIN_URL}/console/prises-en-main/${id}` });
+  audit(req, 'prise_en_main.autorisee', `${sess.ref} (${R.PLATFORMS[v.platform].label}${v.device ? ', ' + v.device : ''})`);
+  mail.send(mail.TEAM, `Prise en main demandée ${sess.ref}, ${res.locals.org.name}`, [`${req.user.name} attend un technicien (${R.PLATFORMS[v.platform].label}${v.device ? ', ' + v.device : ''}).`, v.reason], { label: 'Prendre la main', url: `${ADMIN_URL}/console/prises-en-main/${id}` });
   W.flash(res, 'ok', t('Demande envoyée. Gardez RustDesk ouvert : un technicien va se connecter et vous devrez accepter la connexion à l\'écran.'));
   res.redirect('/espace/prise-en-main');
 });

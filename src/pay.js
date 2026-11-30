@@ -1,7 +1,7 @@
 'use strict';
 /* Paiement des factures en ligne.
-   - Carte bancaire : Stripe Checkout (STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET) — EUR, XAF et XOF.
-   - Mobile Money (Orange Money, MTN MoMo, Moov, Wave…) : CinetPay (CINETPAY_API_KEY, CINETPAY_SITE_ID) — XAF et XOF.
+   - Carte bancaire : Stripe Checkout (STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET), EUR, XAF et XOF.
+   - Mobile Money (Orange Money, MTN MoMo, Moov, Wave…) : CinetPay (CINETPAY_API_KEY, CINETPAY_SITE_ID), XAF et XOF.
    - Virement : coordonnées bancaires affichées (COMPANY_BANK) ; l'équipe valide le paiement à réception.
    Une facture n'est marquée payée qu'après confirmation vérifiée côté serveur (webhook signé ou vérification CinetPay). */
 const crypto = require('crypto');
